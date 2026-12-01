@@ -10,7 +10,7 @@ import Foundation
 /// 搜索模式（对齐后端 `searchMusic` 的 `searchMode` 参数）
 ///
 /// - `normal`：普通模糊搜索（默认）
-/// - `smart`：大模型智能搜索（需要额外传 `modelId` 与 `searchId`）
+/// - `smart`：大模型智能搜索（需要额外传 `modelId`）
 enum SearchMode: String, CaseIterable, Identifiable {
     case normal = "normal"
     case smart = "smart"

@@ -400,10 +400,7 @@ MusicIndexPage（四 Tab 容器，对齐 uniapp MusicIndexPage.vue / flutter Mus
 | 点歌 | 搜索结果作为播放列表、`classifyName` 设为「搜索」后进播放页 |
 | 喜欢 | `insertMusicLike` / `deleteMusicLike`，成功后同步行内状态并提示 |
 
-- 搜索接口参数：`searchMode`（`normal` 默认 / `smart`）、`modelId`（smart 必填，模型 id）、
-  `searchId`（smart 必填，前端 32 位 UUID）。
-- `searchId` 生成规则：关键词 / 搜索模式 / 模型任一变化后再点搜索会重新生成；
-  同一个关键词滚动翻页时沿用同一个 `searchId`（后端按 searchId 复用已生成的查询条件）。
+- 搜索接口参数：`searchMode`（`normal` 默认 / `smart`）、`modelId`（smart 必填，模型 id）。
 - 历史标签用 `FlowLayout`（自定义 `Layout`）实现 flutter `Wrap` 的换行效果。
 - `MusicDetailRoute.search` 同样是带关联值的 case（`search(String)`），由 route 把关键词传给搜索页。
 

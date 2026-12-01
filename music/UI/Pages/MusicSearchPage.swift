@@ -20,8 +20,8 @@ import SwiftUI
 /// - 点歌：把搜索结果作为播放列表、模块名设为「搜索」后进播放页
 ///
 /// 接口：
-/// - `GET /service/music/searchMusic?keyword=&pageNum=&pageSize=&searchMode=&modelId=&searchId=`
-///   smart 模式必传 `modelId`（`getModelList` 返回的模型 id）与 `searchId`（32 位 UUID，分页沿用同一个）
+/// - `GET /service/music/searchMusic?keyword=&pageNum=&pageSize=&searchMode=&modelId=`
+///   smart 模式必传 `modelId`（`getModelList` 返回的模型 id）
 /// - `GET /service/chat/getModelList` 智能搜索用的模型列表
 struct MusicSearchPage: View {
     /// 首页搜索框里的推荐关键词（输入框为空时用它兜底）
@@ -40,11 +40,6 @@ struct MusicSearchPage: View {
     @State private var showModeMenu = false
     /// 是否展示模型选择
     @State private var showModelMenu = false
-    /// 智能搜索会话 id（32 位 UUID，同一关键词分页时保持不变）
-    @State private var searchId = ""
-    /// 上次搜索时的「模式 + 模型 + 关键词」指纹，用于判断是否需要重新生成 searchId
-    @State private var lastSearchSignature = ""
-
     /// 输入框内容
     @State private var input = ""
     /// 是否已发起搜索（false 展示历史记录）
@@ -342,16 +337,6 @@ struct MusicSearchPage: View {
         return models[selectedModelIndex].id
     }
 
-    /// 当前搜索指纹：模式 + 模型 + 关键词，任一项变化都要换新的 searchId
-    private func signature(keyword: String) -> String {
-        "\(searchMode.rawValue)|\(modelId ?? "")|\(keyword)"
-    }
-
-    /// 生成 32 位 UUID（去掉连字符）
-    private func makeSearchId() -> String {
-        UUID().uuidString.replacingOccurrences(of: "-", with: "")
-    }
-
     /// 切换搜索模式
     private func selectMode(_ mode: SearchMode) {
         guard mode != searchMode else { return }
@@ -407,14 +392,6 @@ struct MusicSearchPage: View {
         isLoading = true
         musics = []
         pageNum = 1
-
-        // 关键词 / 搜索模式 / 模型变了才换新的会话 id；同一关键词翻页沿用同一个 searchId
-        let currentSignature = signature(keyword: kw)
-        if currentSignature != lastSearchSignature || searchId.isEmpty {
-            searchId = makeSearchId()
-            lastSearchSignature = currentSignature
-        }
-
         fetch(page: 1, replace: true)
     }
 
@@ -432,9 +409,6 @@ struct MusicSearchPage: View {
         musics = []
         total = 0
         pageNum = 1
-        // 清空后重新搜索视为新会话
-        lastSearchSignature = ""
-        searchId = ""
     }
 
     /// 加载下一页
@@ -452,8 +426,7 @@ struct MusicSearchPage: View {
             pageNum: page,
             pageSize: pageSize,
             searchMode: searchMode.rawValue,
-            modelId: modelId,
-            searchId: searchId.isEmpty ? nil : searchId
+            modelId: modelId
         ) { result in
             DispatchQueue.main.async {
                 isLoading = false
