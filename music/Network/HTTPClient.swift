@@ -1650,6 +1650,30 @@ extension HTTPClient {
     /// 获取搜索框的推荐关键词歌曲
     /// 接口：GET /service/music/getKeywordMusic（data 为单曲对象）
     /// - Parameter completion: 成功返回推荐歌曲，失败返回错误
+    /// 歌曲详情（播放页用）
+    /// 接口：GET /service/music/getMusicDetail?musicId=
+    ///
+    /// 所有音乐列表接口都不返回 `localPlayUrl`（试听/完整地址都为空），播放地址只能由本接口下发：
+    /// 免费歌曲 / 有效会员返回完整地址；会员歌曲 + 非会员返回试听地址并带 `isPreview=true`。
+    /// 同时返回 `duration`（歌曲总时长，秒）。
+    func getMusicDetail(
+        musicId: Int,
+        completion: @escaping (Result<Music, NetworkError>) -> Void
+    ) {
+        request(endpoint: .getMusicDetail, parameters: ["musicId": musicId]) { (result: Result<BaseResponse<Music>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.isSuccess, let music = response.data {
+                    completion(.success(music))
+                } else {
+                    completion(.failure(.custom(message: response.msg ?? "获取歌曲详情失败")))
+                }
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
     func getKeywordMusic(completion: @escaping (Result<Music, NetworkError>) -> Void) {
         request(endpoint: .getKeywordMusic) { (result: Result<BaseResponse<Music>, NetworkError>) in
             switch result {

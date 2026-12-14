@@ -153,6 +153,7 @@ struct Constants {
         static let updateModel = "/service/chat/updateModel"
 
         // MARK: - 音乐模块（music-service）
+        static let getMusicDetail = "/service/music/getMusicDetail"
         static let getKeywordMusic = "/service/music/getKeywordMusic"
         static let getMusicCategory = "/service/music/getMusicCategory"
         static let getMusicListByCategoryId = "/service/music/getMusicListByCategoryId"

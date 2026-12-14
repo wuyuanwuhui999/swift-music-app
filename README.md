@@ -236,6 +236,13 @@ MusicIndexPage（四 Tab 容器，对齐 uniapp MusicIndexPage.vue / flutter Mus
 - 收藏夹接口 `getFavoriteDirectory?musicId=` 的 `musicId` 是**必填**（后端用于标记当前歌曲是否已收藏），
   我的页面没有歌曲上下文时按「当前播放歌曲 → 第一首喜欢的歌曲」取值；都没有则不请求、展示空列表。
 - 播放记录后端暂无删除接口，点删除只做本地移除并提示。
+- **播放地址统一走 `GET /service/music/getMusicDetail?musicId=`**：所有音乐列表接口返回的
+  `localPlayUrl` / `playUrl` 都是空的，`PlayerState` 进播放前先取详情，用详情里的 `localPlayUrl` 播放、
+  用详情的 `duration`（秒）作为总时长（不再从音频资源里读时长）。
+  · 详情按 musicId 在内存里缓存：同一首歌重复播放 / 单曲循环不重复请求；
+    从本地缓存恢复的歌曲（App 重启后）内存缓存为空，仍会重新拉一次详情（会员可能已到期，地址可能变成试听）。
+  · `duration` 为空或为 0 的歌曲直接跳过，切下一首（连续跳过超过列表长度就停止，避免死循环）。
+  · `isPreview=true`（会员歌曲 + 非会员，试听地址通常只有半首）时，播完直接切下一首，不参与单曲循环。
 - 播放记录需要客户端主动上报：播放时调用 `POST /service/music/insertMusicRecord`
   （body：`musicId` / `platform` / `version` / `device`，platform=ios、device=iPhone），
   已统一放在 `PlayerState.setMusic(autoPlay: true)`、切歌 `switchTo(index:)`、单曲循环重播 `handleTrackFinished()` 三处，上报失败只打日志、不影响播放。

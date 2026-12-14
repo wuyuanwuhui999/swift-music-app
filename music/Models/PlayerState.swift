@@ -53,11 +53,18 @@ final class PlayerState: ObservableObject {
     @Published private(set) var classifyName: String = ""
     /// 当前播放进度（秒）
     @Published private(set) var position: Double = 0
-    /// 当前音频总时长（秒），未知时为 0
+    /// 当前歌曲总时长（秒）—— 取自 `getMusicDetail` 的 `duration` 字段，不再从音频资源里读取
     @Published private(set) var duration: Double = 0
+    /// 当前歌曲是否试听（会员歌曲 + 非会员时后端返回试听地址并置 true）
+    @Published private(set) var isPreview: Bool = false
 
     private let engine = AudioPlayerManager()
     private let defaults = UserDefaults.standard
+    /// 歌曲详情缓存（musicId -> 详情），同一首歌重复播放不再重复请求 `getMusicDetail`；
+    /// 只在内存里，App 重启后为空，所以播放缓存恢复的歌曲时会重新拉取（会员可能已到期）
+    private var detailCache: [Int: Music] = [:]
+    /// 连续跳过（时长为空 / 详情失败）的次数，防止整个列表都放不了时死循环
+    private var skipCount = 0
 
     private init() {
         // 把播放引擎的状态桥接出来，UI 只依赖 PlayerState
@@ -67,9 +74,6 @@ final class PlayerState: ObservableObject {
         engine.$position
             .receive(on: RunLoop.main)
             .assign(to: &$position)
-        engine.$duration
-            .receive(on: RunLoop.main)
-            .assign(to: &$duration)
 
         // 一首播完：按循环模式决定重播 / 下一首
         engine.onFinish = { [weak self] in
@@ -87,16 +91,14 @@ final class PlayerState: ObservableObject {
         currentMusic = music
         saveMusicToCache(music)
 
-        guard let music = music, let url = audioURL(for: music) else {
+        guard let music = music else {
             engine.stop()
+            duration = 0
+            isPreview = false
             return
         }
-        engine.load(url: url, autoPlay: autoPlay)
-
-        // 真正播放时才上报播放记录（对齐 uniapp：isPlaying && insertMusicRecord）
-        if autoPlay {
-            recordPlay(music)
-        }
+        skipCount = 0
+        prepareAndPlay(music, autoPlay: autoPlay)
     }
 
     /// 设置播放列表
@@ -131,8 +133,12 @@ final class PlayerState: ObservableObject {
     /// 播放
     func play() {
         guard let music = currentMusic else { return }
-        ensureLoaded(music)
-        engine.play()
+        // 详情还没拉到（例如从本地缓存恢复的歌曲）：先取详情再播放
+        if let detail = detailCache[music.id], engine.loadedURL == audioURL(for: detail) {
+            engine.play()
+        } else {
+            prepareAndPlay(music, autoPlay: true)
+        }
     }
 
     /// 暂停
@@ -222,10 +228,8 @@ final class PlayerState: ObservableObject {
         let music = musicList[index]
         currentMusic = music
         saveMusicToCache(music)
-        if let url = audioURL(for: music) {
-            engine.load(url: url, autoPlay: true)
-            recordPlay(music)
-        }
+        // 列表里的 localPlayUrl 是空的，必须走详情接口拿播放地址
+        prepareAndPlay(music, autoPlay: true)
     }
 
     /// 上报播放记录（`POST /service/music/insertMusicRecord`）
@@ -238,16 +242,90 @@ final class PlayerState: ObservableObject {
         }
     }
 
-    /// 确保音频已加载（首次进入播放页时还没加载过）
-    private func ensureLoaded(_ music: Music) {
-        guard let url = audioURL(for: music) else { return }
-        if engine.loadedURL != url {
-            engine.load(url: url, autoPlay: false)
+
+    /// 取详情 → 用详情里的播放地址加载并播放
+    /// - 有内存缓存（同一首歌重复播放）直接复用，不重复请求
+    /// - `duration` 为空/为 0（拿不到总时长）→ 跳过这首，直接切下一首
+    private func prepareAndPlay(_ music: Music, autoPlay: Bool) {
+        if let cached = detailCache[music.id] {
+            startPlay(music, detail: cached, autoPlay: autoPlay)
+            return
         }
+
+        HTTPClient.shared.getMusicDetail(musicId: music.id) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self = self, self.currentMusic?.id == music.id else { return }
+                switch result {
+                case .success(let detail):
+                    self.detailCache[music.id] = detail
+                    self.startPlay(music, detail: detail, autoPlay: autoPlay)
+                case .failure(let error):
+                    print("⚠️ 获取歌曲详情失败: \(error.localizedDescription)")
+                    self.skipToNext()
+                }
+            }
+        }
+    }
+
+    /// 用详情里的 `localPlayUrl` 真正加载音频，并用 `duration` 作为总时长
+    private func startPlay(_ music: Music, detail: Music, autoPlay: Bool) {
+        // 没有总时长：这首不放，直接跳过（覆盖「详情失败」和「duration 为空」两种情况）
+        guard let total = detail.duration, total > 0 else {
+            skipToNext()
+            return
+        }
+
+        guard let url = audioURL(for: detail) else {
+            skipToNext()
+            return
+        }
+
+        // 把详情里的播放地址 / 时长 / 是否试听合并进当前歌曲，UI 直接读 currentMusic 即可
+        if var current = currentMusic, current.id == detail.id {
+            current.localPlayUrl = detail.localPlayUrl ?? current.localPlayUrl
+            current.localPreviewUrl = detail.localPreviewUrl ?? current.localPreviewUrl
+            current.duration = detail.duration ?? current.duration
+            current.needVip = detail.needVip ?? current.needVip
+            current.isPreview = detail.isPreview ?? current.isPreview
+            current.lyrics = detail.lyrics ?? current.lyrics
+            if let like = detail.isLike { current.isLike = like }
+            currentMusic = current
+            saveMusicToCache(current)
+        }
+
+        duration = Double(total)
+        isPreview = detail.isPreview ?? false
+        skipCount = 0
+
+        engine.load(url: url, autoPlay: autoPlay)
+
+        // 真正播放时才上报播放记录（对齐 uniapp：isPlaying && insertMusicRecord）
+        if autoPlay {
+            recordPlay(music)
+        }
+    }
+
+    /// 跳过当前这首（时长为空 / 详情失败），直接播下一首
+    private func skipToNext() {
+        skipCount += 1
+        // 整个列表都放不了时停下来，避免无限切换
+        guard !musicList.isEmpty, skipCount <= musicList.count else {
+            skipCount = 0
+            engine.stop()
+            duration = 0
+            isPreview = false
+            return
+        }
+        playNext()
     }
 
     /// 一首播完后的处理
     private func handleTrackFinished() {
+        // 试听歌曲（会员歌曲 + 非会员，通常只有半首）：播完直接下一首，不参与单曲循环
+        if isPreview {
+            playNext()
+            return
+        }
         switch loopMode {
         case .repeatOne:
             // 单曲循环：重播当前这首，每次都算一次播放，需要重新上报播放记录

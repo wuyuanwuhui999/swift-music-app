@@ -36,6 +36,10 @@ struct Music: Codable, Identifiable, Equatable {
     var isLike: Int?               // 是否喜欢
     var isFavorite: Int?           // 是否收藏
     var times: Int?                // 听过的次数（播放记录接口才返回）
+    var localPreviewUrl: String?   // 试听地址（getMusicDetail 返回，会员歌曲非会员时用）
+    var needVip: Int?              // 是否需要 VIP：1=需要
+    var duration: Int?             // 歌曲总时长（秒，getMusicDetail 返回）
+    var isPreview: Bool?           // 是否试听（true=当前用户听到的是试听片段）
 
     /// 歌手展示名（为空时兜底为「未知歌手」）
     var displayAuthorName: String {
@@ -55,6 +59,7 @@ struct Music: Codable, Identifiable, Equatable {
         case publishDate, audioId, albumAudioId, audioGroupId, isHot, cover, playUrl
         case localPlayUrl, sourceName, sourceUrl, createTime, updateTime, label, lyrics
         case isLike, isFavorite, times
+        case localPreviewUrl, needVip, duration, isPreview
     }
 
     /// 自定义解码：后端部分数值字段（bigint 主键等）可能返回字符串，这里统一做兼容处理
@@ -70,6 +75,17 @@ struct Music: Codable, Identifiable, Equatable {
         isLike = c.flexibleInt(.isLike)
         isFavorite = c.flexibleInt(.isFavorite)
         times = c.flexibleInt(.times)
+        needVip = c.flexibleInt(.needVip)
+        duration = c.flexibleInt(.duration)
+        localPreviewUrl = c.flexibleString(.localPreviewUrl)
+        // isPreview 后端可能返回 true/false/null，也可能返回 1/0
+        if let flag = try? c.decodeIfPresent(Bool.self, forKey: .isPreview) {
+            isPreview = flag
+        } else if let flag = c.flexibleInt(.isPreview) {
+            isPreview = flag == 1
+        } else {
+            isPreview = nil
+        }
         songName = c.flexibleString(.songName) ?? ""
         authorName = c.flexibleString(.authorName) ?? ""
         cover = c.flexibleString(.cover) ?? ""
