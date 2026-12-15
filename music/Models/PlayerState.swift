@@ -294,7 +294,7 @@ final class PlayerState: ObservableObject {
         }
 
         duration = Double(total)
-        isPreview = detail.isPreview ?? false
+        isPreview = previewFlag(for: detail)
         skipCount = 0
 
         engine.load(url: url, autoPlay: autoPlay)
@@ -339,19 +339,39 @@ final class PlayerState: ObservableObject {
         }
     }
 
-    /// 歌曲的真实播放地址
-    /// 优先用后端转发的 `localPlayUrl`（uniapp / flutter 都是这么放的），其次用外网 `playUrl`
+    /// 歌曲的真实播放地址（只传 `getMusicDetail` 返回的详情对象）
+    ///
+    /// 优先级：
+    /// 1. `localPlayUrl` —— 完整音频地址（免费歌曲 / 有效会员）
+    /// 2. `localPreviewUrl` —— 试听地址（`localPlayUrl` 为空表示需要会员但当前用户不是会员）
+    /// 3. `playUrl` —— 外网地址兜底
     private func audioURL(for music: Music) -> URL? {
         if let local = music.localPlayUrl, !local.isEmpty {
-            if local.hasPrefix("http://") || local.hasPrefix("https://") {
-                return URL(string: local)
-            }
-            return URL(string: Constants.baseURL + local)
+            return fullURL(local)
+        }
+        if let preview = music.localPreviewUrl, !preview.isEmpty {
+            return fullURL(preview)
         }
         if let playUrl = music.playUrl, !playUrl.isEmpty {
             return URL(string: playUrl)
         }
         return nil
+    }
+
+    /// 相对地址补上后端域名；已是 http(s) 原样返回
+    private func fullURL(_ path: String) -> URL? {
+        if path.hasPrefix("http://") || path.hasPrefix("https://") {
+            return URL(string: path)
+        }
+        return URL(string: Constants.baseURL + path)
+    }
+
+    /// 是否试听：后端标了 `isPreview=true`，或者 `localPlayUrl` 为空只能走 `localPreviewUrl`
+    private func previewFlag(for detail: Music) -> Bool {
+        if let flag = detail.isPreview { return flag }
+        let noFullUrl = (detail.localPlayUrl ?? "").isEmpty
+        let hasPreview = !(detail.localPreviewUrl ?? "").isEmpty
+        return noFullUrl && hasPreview
     }
 
     private func saveMusicToCache(_ music: Music?) {

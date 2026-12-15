@@ -243,6 +243,10 @@ MusicIndexPage（四 Tab 容器，对齐 uniapp MusicIndexPage.vue / flutter Mus
     从本地缓存恢复的歌曲（App 重启后）内存缓存为空，仍会重新拉一次详情（会员可能已到期，地址可能变成试听）。
   · `duration` 为空或为 0 的歌曲直接跳过，切下一首（连续跳过超过列表长度就停止，避免死循环）。
   · `isPreview=true`（会员歌曲 + 非会员，试听地址通常只有半首）时，播完直接切下一首，不参与单曲循环。
+  · 地址优先级：`localPlayUrl`（完整）→ `localPreviewUrl`（`localPlayUrl` 为空 = 需要会员但当前用户不是会员，走试听地址）
+    → `playUrl` 兜底；两个本地地址都为空才跳过该曲。
+  · 【遗留】会员体系只做到「能放出声」：会员中心 / 开通套餐（`getVipPackageList`、`getUserVipInfo`）、
+    试听角标与「开通会员听完整版」提示、试听时进度条总时长（当前仍显示完整时长）尚未处理。
 - 播放记录需要客户端主动上报：播放时调用 `POST /service/music/insertMusicRecord`
   （body：`musicId` / `platform` / `version` / `device`，platform=ios、device=iPhone），
   已统一放在 `PlayerState.setMusic(autoPlay: true)`、切歌 `switchTo(index:)`、单曲循环重播 `handleTrackFinished()` 三处，上报失败只打日志、不影响播放。
