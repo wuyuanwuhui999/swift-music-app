@@ -206,8 +206,12 @@ struct MusicUserPage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            // 「购买」标签放在编辑图标左边（激活态，暂无点击行为，后续再接购买流程）
-            vipTag("购买", color: Colors.primaryColor)
+            // 购买入口（购物车图标，SF Symbols 自带）放在编辑图标左边；暂无点击行为，后续再接购买流程
+            Image(systemName: "cart")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: Dimens.middleIcon, height: Dimens.middleIcon)
+                .foregroundColor(Colors.primaryColor)
 
             Button(action: { route = .profile }) {
                 Image("icon_edit")
