@@ -169,6 +169,7 @@ struct Constants {
         static let getMusicLike = "/service/music/getMusicLike"
         static let getMusicRecord = "/service/music/getMusicRecord"
         static let insertMusicRecord = "/service/music/insertMusicRecord"
+        static let getUserVipInfo = "/service/music/getUserVipInfo"
         static let getFavoriteAuthor = "/service/music/getFavoriteAuthor"
         static let deleteFavoriteAuthor = "/service/music/deleteFavoriteAuthor/{authorId}"
         static let getFavoriteDirectory = "/service/music/getFavoriteDirectory"

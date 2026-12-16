@@ -74,6 +74,7 @@ enum APIEndpoint {
     case getMusicLike
     case getMusicRecord
     case insertMusicRecord
+    case getUserVipInfo
     case getFavoriteAuthor
     case getMusicAuthorCategory
     case insertFavoriteAuthor(Int)
@@ -214,6 +215,8 @@ enum APIEndpoint {
             return Constants.API.getMusicRecord
         case .insertMusicRecord:
             return Constants.API.insertMusicRecord
+        case .getUserVipInfo:
+            return Constants.API.getUserVipInfo
         case .getFavoriteAuthor:
             return Constants.API.getFavoriteAuthor
         case .getMusicAuthorCategory:
@@ -246,7 +249,7 @@ enum APIEndpoint {
         switch self {
         case .login, .register, .sendEmailVertifyCode, .loginByEmail, .logout, .createDir, .uploadDoc, .updateAvater, .vertifyUser, .resetPassword, .addTenantUser,.addCompanyUser,.insertPrompt,.addModel,.insertMusicLike,.saveLike,.insertComment,.insertCircle,.insertFavoriteDirectory,.insertFavoriteAuthor,.insertMusicFavorite,.insertMusicRecord:
             return "POST"
-        case .getUserData, .getCompanyList, .getTenantList, .getModelList, .getDirectoryList, .getDocListByDirId, .getPublicDocList, .getChatHistory, .getChatHistoryByChatId, .getPrompt, .getTenantUserList, .getCompanyUsers, .searchCompanyUsers,.searchTenantUsers,.getDepartments,.getPositions,.getPromptList,.getKeywordMusic,.getMusicDetail,.getMusicCategory,.getMusicListByCategoryId,.getMusicAuthorListByCategoryId,.searchMusic,.getMusicListByAuthorId,.getCircleListByType,.getMusicLike,.getMusicRecord,.getFavoriteAuthor,.getMusicAuthorCategory,.getFavoriteDirectory,.getCommentCount,.getTopCommentList,.getMusicListByFavoriteId,.isMusicFavorite:
+        case .getUserData, .getCompanyList, .getTenantList, .getModelList, .getDirectoryList, .getDocListByDirId, .getPublicDocList, .getChatHistory, .getChatHistoryByChatId, .getPrompt, .getTenantUserList, .getCompanyUsers, .searchCompanyUsers,.searchTenantUsers,.getDepartments,.getPositions,.getPromptList,.getKeywordMusic,.getMusicDetail,.getUserVipInfo,.getMusicCategory,.getMusicListByCategoryId,.getMusicAuthorListByCategoryId,.searchMusic,.getMusicListByAuthorId,.getCircleListByType,.getMusicLike,.getMusicRecord,.getFavoriteAuthor,.getMusicAuthorCategory,.getFavoriteDirectory,.getCommentCount,.getTopCommentList,.getMusicListByFavoriteId,.isMusicFavorite:
             return "GET"
         case .deleteDoc,.deletePrompt,.deleteModel,.deleteMusicLike,.deleteLike,.deleteFavoriteAuthor,.deleteFavoriteDirectory:
             return "DELETE"

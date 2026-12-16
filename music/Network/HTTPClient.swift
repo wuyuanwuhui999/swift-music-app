@@ -1650,6 +1650,24 @@ extension HTTPClient {
     /// 获取搜索框的推荐关键词歌曲
     /// 接口：GET /service/music/getKeywordMusic（data 为单曲对象）
     /// - Parameter completion: 成功返回推荐歌曲，失败返回错误
+    /// 查询当前用户的会员情况（最近一次）
+    /// 接口：GET /service/music/getUserVipInfo
+    /// - Note: 没有会员记录时后端 `data` 为 null，这里返回 `.success(nil)`，不当作错误。
+    func getUserVipInfo(completion: @escaping (Result<MusicUserVipInfo?, NetworkError>) -> Void) {
+        request(endpoint: .getUserVipInfo) { (result: Result<BaseResponse<MusicUserVipInfo>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.isSuccess {
+                    completion(.success(response.data))
+                } else {
+                    completion(.failure(.custom(message: response.msg ?? "获取会员信息失败")))
+                }
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
     /// 歌曲详情（播放页用）
     /// 接口：GET /service/music/getMusicDetail?musicId=
     ///

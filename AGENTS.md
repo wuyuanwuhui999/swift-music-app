@@ -277,6 +277,9 @@ showPlayerPage = true
 - AI 助手没有会话历史（每次进页面是新会话），没有文档上传/知识库
 - 播放记录无删除、评论无删除（后端缺接口）
 - 收藏夹重命名 / 排序、歌曲菜单（更多）目前是空实现
+- **会员「购买」标签只是展示**：`MusicUserPage` 的 VIP 标签已按 `getUserVipInfo` 的 `expireTime` 区分
+  「未开通（只有购买）/ 已过期（灰色 VIP + 已过期N天）/ 有效（主题色 VIP + 剩余N天）/ 永久会员」，
+  但「购买」标签还没有点击行为，购买流程（`getVipPackageList` 套餐列表、下单、支付回调）待实现
 - **会员（VIP）体系只做了「能放出声」这一层**：`getMusicDetail` 返回的 `localPlayUrl` 为空时用
   `localPreviewUrl` 试听地址播放（试听通常只有半首，`isPreview` 播完自动切下一首）。
   尚未做：会员中心/开通套餐页（`getVipPackageList`、`getUserVipInfo` 下单与状态展示）、

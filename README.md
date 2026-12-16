@@ -260,6 +260,7 @@ MusicIndexPage（四 Tab 容器，对齐 uniapp MusicIndexPage.vue / flutter Mus
 | 选歌页 | `MusicCirCleCheckPage` | 发布动态页「选择歌曲」 | 搜索框 + 结果列表，点一首回填发布页（已选歌时点歌曲卡可换歌） |
 | 我喜欢的歌曲 | `MusicFavoriteListPage` | 我的页「我喜欢的歌曲 > 更多」 | 分页 + 取消喜欢后从列表移除 |
 | 播放记录 | `RecordMusicPage` | 我的页「最近播放 > 更多」 | 分页 + 「听过N次」（后端无删除接口，故不提供删除） |
+| 会员标签 | `MusicUserPage` 用户卡片 | 进页面 / 下拉刷新 | 调 `getUserVipInfo`：未开会员只显示「购买」；已过期显示灰色「VIP」+「已过期N天」+「购买」；有效会员显示主题色「VIP」+「剩余N天」+「购买」；永久会员显示「VIP」+「永久会员」+「购买」 |
 | 我关注的歌手 | `FavoriteAuthorListPage` | 我的页「我关注的歌手 > 更多」 | 分页 + 点进歌手歌曲页 + 长按/点心取消关注 |
 | 收藏夹详情 | `FavoriteMusicPage` | 我的页收藏夹行「播放」 | 分页 + 点歌播放 + **长按从收藏夹移出** |
 | 个人信息 | `EditUserInfoPage` | 我的页用户卡片「编辑」 | 头像相册上传、昵称/邮箱/签名弹窗编辑、性别选择、修改密码、退出登录 |

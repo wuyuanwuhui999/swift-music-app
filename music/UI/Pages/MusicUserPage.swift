@@ -82,6 +82,8 @@ struct MusicUserPage: View {
     @State private var authorTotal = 0
     @State private var records: [Music] = []
     @State private var recordTotal = 0
+    /// 会员信息（getUserVipInfo）
+    @State private var vipInfo: MusicUserVipInfo?
 
     // 折叠状态
     @State private var isDirectoryFolded = false
@@ -189,6 +191,9 @@ struct MusicUserPage: View {
                     .foregroundColor(Colors.blackColor)
                     .lineLimit(1)
 
+                // 会员标签单独一行：昵称 + VIP + 剩余/过期天数 + 购买，挤在一行会把昵称压成省略号
+                vipBadges
+
                 Text(appState.userData?.sign ?? "")
                     .font(.system(size: Dimens.normalFont))
                     .foregroundColor(Colors.subColor)
@@ -207,6 +212,49 @@ struct MusicUserPage: View {
         .padding(Dimens.middleMargin)
         .background(Colors.whiteColor)
         .cornerRadius(Dimens.borderRadius)
+    }
+
+    /// 昵称后面的会员标签
+    ///
+    /// - `expireTime` 为空（没有会员记录）→ 不显示 VIP 标签，只显示「购买」标签
+    /// - 已过期 → 灰色 VIP 标签 + 灰色「已过期 N 天」+ 购买标签
+    /// - 未过期 → 主题色 VIP 标签 + 主题色「剩余 N 天」+ 购买标签
+    /// - 永久会员 → 主题色 VIP 标签 + 「永久会员」+ 购买标签
+    private var vipBadges: some View {
+        HStack(spacing: Dimens.smallIcon * 0.5) {
+        if let expireDate = vipInfo?.expireDate {
+            if vipInfo?.isForeverVip == true {
+                vipTag("VIP", color: Colors.primaryColor)
+                vipTag("永久会员", color: Colors.primaryColor)
+            } else if expireDate < Date() {
+                // 已过期：灰色字体 + 灰色圆角边框
+                vipTag("VIP", color: Colors.grayColor)
+                vipTag("已过期\(vipInfo?.expiredDays ?? 0)天", color: Colors.grayColor)
+            } else {
+                // 未过期：主题色
+                vipTag("VIP", color: Colors.primaryColor)
+                vipTag("剩余\(vipInfo?.remainingDays ?? 0)天", color: Colors.primaryColor)
+            }
+        }
+
+        // 「购买」标签（放在最右边；暂时不做处理，后续再接购买流程）
+        vipTag("购买", color: Colors.primaryColor)
+        }
+    }
+
+    /// 会员相关的小标签（圆角描边）
+    private func vipTag(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.system(size: Dimens.tagFont))
+            .foregroundColor(color)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, Dimens.smallIcon * 0.4)
+            .padding(.vertical, 1)
+            .overlay(
+                RoundedRectangle(cornerRadius: Dimens.smallIcon * 0.4)
+                    .stroke(color, lineWidth: 1)
+            )
     }
 
     // MARK: - 我的收藏夹
@@ -450,10 +498,20 @@ struct MusicUserPage: View {
 
     /// 首次进入并行加载四个模块
     private func loadAllInBackground() {
+        loadVipInfo()
         loadLikedMusics()
         loadFavoriteAuthors()
         loadRecords()
         loadDirectories()
+    }
+
+    /// 拉取会员信息
+    private func loadVipInfo() {
+        HTTPClient.shared.getUserVipInfo { result in
+            DispatchQueue.main.async {
+                if case .success(let info) = result { vipInfo = info }
+            }
+        }
     }
 
     /// 下拉刷新
@@ -461,6 +519,13 @@ struct MusicUserPage: View {
     private func loadAll() async {
         await withCheckedContinuation { continuation in
             let group = DispatchGroup()
+            group.enter()
+            HTTPClient.shared.getUserVipInfo { result in
+                DispatchQueue.main.async {
+                    if case .success(let info) = result { vipInfo = info }
+                    group.leave()
+                }
+            }
             group.enter()
             HTTPClient.shared.getMusicLike(pageNum: 1, pageSize: Constants.MusicConfig.userLikedCount) { result in
                 DispatchQueue.main.async {
