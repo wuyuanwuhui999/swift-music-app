@@ -211,7 +211,7 @@ struct MusicUserPage: View {
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: Dimens.middleIcon, height: Dimens.middleIcon)
-                .foregroundColor(Colors.primaryColor)
+                .foregroundColor(Colors.grayColor)
 
             Button(action: { route = .profile }) {
                 Image("icon_edit")
