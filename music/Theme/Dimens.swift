@@ -72,7 +72,7 @@ struct Dimens {
     /// 发布动态页文字输入区高度
     static let shareTextAreaHeight: CGFloat = 160
     /// 会员小标签字号
-    static let tagFont: CGFloat = 12
+    static let tagFont: CGFloat = 11
     /// 二级页面导航栏高度（与 MusicNavBar 的图标 + 上下内边距视觉一致）
     static let navBarHeight: CGFloat = 56
 }

@@ -118,6 +118,8 @@ struct MusicUserPage: View {
         .background(Colors.pageBackgroundColor)
         .refreshable { await loadAll() }
         .onAppear {
+            // 会员标签每次都刷一次（会员可能刚开通/刚到期），其它模块只在首次进页面时加载
+            loadVipInfo()
             if likedTotal == 0 && records.isEmpty && favoriteAuthors.isEmpty {
                 loadAllInBackground()
             }
@@ -182,17 +184,20 @@ struct MusicUserPage: View {
 
     /// 用户信息卡
     private var userInfoCard: some View {
-        HStack(spacing: Dimens.middleMargin) {
+        HStack(spacing: Dimens.smallMargin) {
             UserAvatar(avatar: appState.userData?.avater, size: Dimens.bigAvater)
 
             VStack(alignment: .leading, spacing: Dimens.smallMargin) {
-                Text(appState.userData?.username ?? "未登录")
-                    .font(.system(size: Dimens.middleFont))
-                    .foregroundColor(Colors.blackColor)
-                    .lineLimit(1)
+                // 昵称 + 会员标签（VIP / 剩余天数 / 已过期天数）同一行，标签紧跟在昵称右边
+                HStack(spacing: Dimens.smallIcon * 0.5) {
+                    Text(appState.userData?.username ?? "未登录")
+                        .font(.system(size: Dimens.middleFont))
+                        .foregroundColor(Colors.blackColor)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
 
-                // 会员标签单独一行：昵称 + VIP + 剩余/过期天数 + 购买，挤在一行会把昵称压成省略号
-                vipBadges
+                    vipBadges
+                }
 
                 Text(appState.userData?.sign ?? "")
                     .font(.system(size: Dimens.normalFont))
@@ -201,6 +206,9 @@ struct MusicUserPage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
+            // 「购买」标签放在编辑图标左边（激活态，暂无点击行为，后续再接购买流程）
+            vipTag("购买", color: Colors.primaryColor)
+
             Button(action: { route = .profile }) {
                 Image("icon_edit")
                     .resizable()
@@ -208,6 +216,7 @@ struct MusicUserPage: View {
                     .frame(width: Dimens.middleIcon, height: Dimens.middleIcon)
             }
             .buttonStyle(.plain)
+            .padding(.leading, -Dimens.smallIcon * 0.3)
         }
         .padding(Dimens.middleMargin)
         .background(Colors.whiteColor)
@@ -237,8 +246,6 @@ struct MusicUserPage: View {
             }
         }
 
-        // 「购买」标签（放在最右边；暂时不做处理，后续再接购买流程）
-        vipTag("购买", color: Colors.primaryColor)
         }
     }
 
@@ -249,7 +256,7 @@ struct MusicUserPage: View {
             .foregroundColor(color)
             .lineLimit(1)
             .fixedSize()
-            .padding(.horizontal, Dimens.smallIcon * 0.4)
+            .padding(.horizontal, Dimens.smallIcon * 0.3)
             .padding(.vertical, 1)
             .overlay(
                 RoundedRectangle(cornerRadius: Dimens.smallIcon * 0.4)
