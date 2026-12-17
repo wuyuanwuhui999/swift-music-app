@@ -14,7 +14,7 @@ import SwiftUI
 /// 对齐 flutter `MusicLyricPage.dart` 与 uniapp 播放页的歌词区：
 /// - 全屏模糊封面背景（与播放页同一套）
 /// - 顶部歌名 + 歌手
-/// - 中间大字歌词：当前行高亮（不透明 1），其余 0.5 透明，随播放进度自动滚动居中
+/// - 中间歌词：正常字号、正常字重（不加粗），当前行高亮（不透明 1），其余 0.5 透明，随播放进度自动滚动居中
 /// - 左上角返回；点击歌词区域也能返回
 ///
 /// 歌词解析与滚动复用 `LyricScrollView` / `LyricParser`，不需要额外接口。
@@ -35,8 +35,9 @@ struct MusicLyricPage: View {
                 LyricScrollView(
                     lyrics: playerState.currentMusic?.lyrics,
                     position: playerState.position,
-                    fontSize: Dimens.bigFont,
-                    lineSpacing: Dimens.largeMargin,
+                    fontSize: Dimens.normalFont,
+                    isBold: false,
+                    lineSpacing: Dimens.middleMargin,
                     onTap: { dismiss() }
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -71,16 +72,17 @@ struct MusicLyricPage: View {
         .padding(.top, Dimens.middleAvater)
     }
 
-    /// 左上角返回按钮（和播放页同样的半透明样式）
+    /// 左上角返回按钮（与播放页一致：白色图标）
     private var backButton: some View {
         VStack {
             HStack {
                 Button(action: { dismiss() }) {
                     Image("icon_back")
+                        .renderingMode(.template)
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                         .frame(width: Dimens.smallIcon, height: Dimens.smallIcon)
-                        .opacity(0.5)
+                        .foregroundColor(Colors.whiteColor)
                         .padding(Dimens.middleMargin)
                 }
                 .buttonStyle(.plain)

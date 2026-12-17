@@ -17,8 +17,10 @@ struct LyricScrollView: View {
     let lyrics: String?
     /// 当前播放进度（秒）
     let position: Double
-    /// 歌词字号（播放页用小字，歌词全屏页用大字）
+    /// 歌词字号
     var fontSize: CGFloat = Dimens.normalFont
+    /// 是否加粗（播放页加粗，歌词全屏页用正常字重）
+    var isBold: Bool = true
     /// 行间距
     var lineSpacing: CGFloat = Dimens.middleMargin
     /// 点歌词区域
@@ -40,8 +42,7 @@ struct LyricScrollView: View {
                         VStack(spacing: lineSpacing) {
                             ForEach(lines) { line in
                                 Text(line.text)
-                                    .font(.system(size: fontSize))
-                                    .fontWeight(.bold)
+                                    .font(.system(size: fontSize, weight: isBold ? .bold : .regular))
                                     .foregroundColor(Colors.whiteColor)
                                     .opacity(line.id == currentLineId ? 1 : 0.5)
                                     .multilineTextAlignment(.center)
