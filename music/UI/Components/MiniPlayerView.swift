@@ -32,10 +32,15 @@ struct MiniPlayerView: View {
     var body: some View {
         Button(action: onTap) {
             ZStack {
-                // 外圈：页面背景色，做出白 Tab 栏上的凹槽
+                // 外圈：页面背景色，做出白 Tab 栏上的凹槽（白色描边 + 阴影，让唱片从 Tab 栏浮出来）
                 Circle()
                     .fill(Colors.pageBackgroundColor)
                     .frame(width: Dimens.miniPlayerSize, height: Dimens.miniPlayerSize)
+                    .shadow(color: Colors.blackColor.opacity(0.3), radius: 8, x: 0, y: 3)
+                    .overlay(
+                        Circle()
+                            .stroke(Colors.whiteColor, lineWidth: 2)
+                    )
 
                 // 内圈：封面 / 占位音符
                 coverView
