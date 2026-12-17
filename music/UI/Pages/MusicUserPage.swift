@@ -84,6 +84,8 @@ struct MusicUserPage: View {
     @State private var recordTotal = 0
     /// 会员信息（getUserVipInfo）
     @State private var vipInfo: MusicUserVipInfo?
+    /// 是否展示会员套餐弹窗
+    @State private var showPackageDialog = false
 
     // 折叠状态
     @State private var isDirectoryFolded = false
@@ -123,6 +125,15 @@ struct MusicUserPage: View {
             if likedTotal == 0 && records.isEmpty && favoriteAuthors.isEmpty {
                 loadAllInBackground()
             }
+        }
+        .sheet(isPresented: $showPackageDialog) {
+            VipPackageDialogView(onPurchased: {
+                // 支付成功后重新拉会员信息，刷新 VIP 标签与剩余天数
+                loadVipInfo()
+                alertMessage = "支付成功，会员已开通"
+            })
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
         }
         .fullScreenCover(item: $route) { route in
             switch route {
@@ -206,12 +217,15 @@ struct MusicUserPage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            // 购买入口（购物车图标，SF Symbols 自带）放在编辑图标左边；暂无点击行为，后续再接购买流程
-            Image(systemName: "cart")
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: Dimens.middleIcon, height: Dimens.middleIcon)
-                .foregroundColor(Colors.grayColor)
+            // 购买入口（购物车图标，SF Symbols 自带）：点开会员套餐弹窗
+            Button(action: { showPackageDialog = true }) {
+                Image(systemName: "cart")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: Dimens.middleIcon, height: Dimens.middleIcon)
+                    .foregroundColor(Colors.grayColor)
+            }
+            .buttonStyle(.plain)
 
             Button(action: { route = .profile }) {
                 Image("icon_edit")

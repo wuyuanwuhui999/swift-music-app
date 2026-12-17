@@ -21,6 +21,14 @@ extension KeyedDecodingContainer {
         return nil
     }
 
+    /// 兼容 Double / Int / String 三种返回形式（价格等字段）
+    func flexibleDouble(_ key: Key) -> Double? {
+        if let value = try? decodeIfPresent(Double.self, forKey: key) { return value }
+        if let value = try? decodeIfPresent(Int.self, forKey: key) { return Double(value) }
+        if let value = try? decodeIfPresent(String.self, forKey: key) { return Double(value) }
+        return nil
+    }
+
     /// 兼容 String / Int 两种返回形式
     func flexibleString(_ key: Key) -> String? {
         if let value = try? decodeIfPresent(String.self, forKey: key) { return value }

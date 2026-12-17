@@ -260,6 +260,7 @@ MusicIndexPage（四 Tab 容器，对齐 uniapp MusicIndexPage.vue / flutter Mus
 | 选歌页 | `MusicCirCleCheckPage` | 发布动态页「选择歌曲」 | 搜索框 + 结果列表，点一首回填发布页（已选歌时点歌曲卡可换歌） |
 | 我喜欢的歌曲 | `MusicFavoriteListPage` | 我的页「我喜欢的歌曲 > 更多」 | 分页 + 取消喜欢后从列表移除 |
 | 播放记录 | `RecordMusicPage` | 我的页「最近播放 > 更多」 | 分页 + 「听过N次」（后端无删除接口，故不提供删除） |
+| 会员购买 | `VipPackageDialogView`（组件） | 我的页购物车图标 | 弹窗拉 `getVipPackageList`，三列网格展示套餐（圆角 primary 描边 + 名称 / 价格 / 描述），底部「购买」→ `createVipOrder` → 确认支付浮层（套餐名 + 价格）→ `payVipOrder`（mock 支付）→ 成功后刷新会员信息 |
 | 会员标签 | `MusicUserPage` 用户卡片 | 进页面 / 下拉刷新 | 调 `getUserVipInfo`：未开会员不显示 VIP 标签；已过期显示灰色「VIP」+「已过期N天」；有效会员显示主题色「VIP」+「剩余N天」；永久会员显示「VIP」+「永久会员」；标签都在昵称右侧一行，编辑图标左边另有橙色购物车图标（购买入口，暂无点击行为） |
 | 我关注的歌手 | `FavoriteAuthorListPage` | 我的页「我关注的歌手 > 更多」 | 分页 + 点进歌手歌曲页 + 长按/点心取消关注 |
 | 收藏夹详情 | `FavoriteMusicPage` | 我的页收藏夹行「播放」 | 分页 + 点歌播放 + **长按从收藏夹移出** |

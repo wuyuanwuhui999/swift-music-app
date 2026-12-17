@@ -58,6 +58,7 @@ class HTTPClient {
         endpoint: APIEndpoint,
         method: String? = nil,
         parameters: [String: Any]? = nil,
+        query: [String: Any]? = nil,
         customBody: Data? = nil,
         customHeaders: [String: String]? = nil,
         completion: @escaping (Result<BaseResponse<T>, NetworkError>) -> Void
@@ -82,6 +83,15 @@ class HTTPClient {
             }
         }
         
+        // 额外 query 参数（POST / PUT 也能带，例如 createVipOrder?packageId=1）
+        if let query = query, !query.isEmpty {
+            var items = urlComponents.queryItems ?? []
+            for (key, value) in query {
+                items.append(URLQueryItem(name: key, value: "\(value)"))
+            }
+            urlComponents.queryItems = items
+        }
+
         guard let url = urlComponents.url else {
             print("❌ 构建URL失败")
             completion(.failure(.invalidURL))
@@ -1650,6 +1660,64 @@ extension HTTPClient {
     /// 获取搜索框的推荐关键词歌曲
     /// 接口：GET /service/music/getKeywordMusic（data 为单曲对象）
     /// - Parameter completion: 成功返回推荐歌曲，失败返回错误
+
+    /// 会员套餐列表
+    /// 接口：GET /service/music/getVipPackageList（只返回上架套餐，按 sort、id 升序）
+    func getVipPackageList(completion: @escaping (Result<[VipPackage], NetworkError>) -> Void) {
+        request(endpoint: .getVipPackageList) { (result: Result<BaseResponse<[VipPackage]>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.isSuccess {
+                    completion(.success(response.data ?? []))
+                } else {
+                    completion(.failure(.custom(message: response.msg ?? "获取套餐列表失败")))
+                }
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
+    /// 创建会员订单（只下单不改会员状态）
+    /// 接口：POST /service/music/createVipOrder?packageId=
+    func createVipOrder(
+        packageId: Int,
+        completion: @escaping (Result<VipOrder, NetworkError>) -> Void
+    ) {
+        request(endpoint: .createVipOrder, query: ["packageId": packageId]) { (result: Result<BaseResponse<VipOrder>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.isSuccess, let order = response.data {
+                    completion(.success(order))
+                } else {
+                    completion(.failure(.custom(message: response.msg ?? "创建订单失败")))
+                }
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
+    /// 支付会员订单（mock 支付，调用即成功并开通/续费会员）
+    /// 接口：POST /service/music/payVipOrder?orderNo=
+    func payVipOrder(
+        orderNo: String,
+        completion: @escaping (Result<VipOrder, NetworkError>) -> Void
+    ) {
+        request(endpoint: .payVipOrder, query: ["orderNo": orderNo]) { (result: Result<BaseResponse<VipOrder>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.isSuccess, let order = response.data {
+                    completion(.success(order))
+                } else {
+                    completion(.failure(.custom(message: response.msg ?? "支付失败")))
+                }
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
     /// 查询当前用户的会员情况（最近一次）
     /// 接口：GET /service/music/getUserVipInfo
     /// - Note: 没有会员记录时后端 `data` 为 null，这里返回 `.success(nil)`，不当作错误。

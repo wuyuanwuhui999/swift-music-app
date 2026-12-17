@@ -73,6 +73,8 @@ struct Dimens {
     static let shareTextAreaHeight: CGFloat = 160
     /// 会员小标签字号
     static let tagFont: CGFloat = 11
+    /// 会员套餐卡片最小高度
+    static let vipPackageCardHeight: CGFloat = 110
     /// 二级页面导航栏高度（与 MusicNavBar 的图标 + 上下内边距视觉一致）
     static let navBarHeight: CGFloat = 56
 }
