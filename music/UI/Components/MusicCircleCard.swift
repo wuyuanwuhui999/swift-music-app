@@ -95,7 +95,7 @@ struct MusicCircleCard: View {
         }
         .padding(Dimens.smallMargin)
         .background(Colors.pageBackgroundColor)
-        .cornerRadius(Dimens.musicCover / 2)
+        .cornerRadius(Dimens.musicCover)
     }
 
     /// 更多菜单按钮（点开「赞 / 评论」气泡）
