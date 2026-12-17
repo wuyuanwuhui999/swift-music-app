@@ -285,7 +285,6 @@ struct MusicSearchPage: View {
     private var resultCard: some View {
         MusicSongListCard(
             musics: musics,
-            classifyName: Constants.MusicConfig.searchClassifyName,
             onPlay: { play($0) },
             onLike: { toggleLike(at: $0) }
         )

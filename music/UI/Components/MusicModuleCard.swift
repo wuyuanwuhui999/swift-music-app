@@ -45,7 +45,6 @@ struct MusicModuleCard: View {
                     ForEach(Array(songs.enumerated()), id: \.element.id) { index, music in
                         MusicSongRow(
                             music: music,
-                            classifyName: category.category,
                             onPlay: { play(music) },
                             onLike: { toggleLike(at: index) },
                             onMenu: {}

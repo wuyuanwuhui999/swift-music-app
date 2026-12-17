@@ -67,7 +67,6 @@ struct MusicCategoryPage: View {
                     } else {
                         MusicSongListCard(
                             musics: musics,
-                            classifyName: activeCategoryName,
                             onPlay: { play($0) },
                             onLike: { toggleLike(at: $0) }
                         )

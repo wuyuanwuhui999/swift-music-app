@@ -14,8 +14,6 @@ import SwiftUI
 struct MusicSongListCard: View {
     /// 歌曲列表
     let musics: [Music]
-    /// 所属模块名（用于行内判断「当前播放的是否是本列表的歌」）
-    let classifyName: String
     /// 点播放（行点击也是播放）
     let onPlay: (Music) -> Void
     /// 点喜欢（传下标，便于回写行内状态）
@@ -31,7 +29,6 @@ struct MusicSongListCard: View {
                 VStack(spacing: Dimens.middleMargin) {
                     MusicSongRow(
                         music: music,
-                        classifyName: classifyName,
                         onPlay: { onPlay(music) },
                         onLike: { onLike(index) },
                         onMenu: { onMenu(index) }

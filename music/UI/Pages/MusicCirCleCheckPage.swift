@@ -51,7 +51,6 @@ struct MusicCirCleCheckPage: View {
                     VStack(spacing: Dimens.middleMargin) {
                         MusicSongListCard(
                             musics: musics,
-                            classifyName: Constants.MusicConfig.searchClassifyName,
                             onPlay: { music in
                                 onSelect(music)
                                 dismiss()

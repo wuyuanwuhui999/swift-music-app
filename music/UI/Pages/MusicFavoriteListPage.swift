@@ -48,7 +48,6 @@ struct MusicFavoriteListPage: View {
                     } else {
                         MusicSongListCard(
                             musics: musics,
-                            classifyName: "我喜欢的歌曲",
                             onPlay: { play($0) },
                             onLike: { cancelLike(at: $0) }
                         )

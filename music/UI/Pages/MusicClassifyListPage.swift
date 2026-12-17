@@ -94,7 +94,6 @@ struct MusicClassifyListPage: View {
     private var musicList: some View {
         MusicSongListCard(
             musics: musics,
-            classifyName: category.category,
             onPlay: { play($0) },
             onLike: { toggleLike(at: $0) }
         )

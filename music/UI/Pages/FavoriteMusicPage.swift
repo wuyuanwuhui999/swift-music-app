@@ -55,7 +55,6 @@ struct FavoriteMusicPage: View {
                     } else {
                         MusicSongListCard(
                             musics: musics,
-                            classifyName: classifyName,
                             onPlay: { play($0) },
                             onLike: { toggleLike(at: $0) },
                             onLongPress: { removeFromDirectory(at: $0) }

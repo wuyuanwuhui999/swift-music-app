@@ -11,11 +11,10 @@ import SwiftUI
 ///
 /// 对齐 uniapp `MusicClassifyListComponent` 的 `.music-row`：
 /// 封面 + 「歌手 - 歌名」+ 播放状态图标 + 喜欢图标 + 更多菜单图标。
+/// 播放状态只看「是不是当前歌曲且在播放」，不再按模块名（classifyName）区分。
 struct MusicSongRow: View {
     /// 歌曲
     let music: Music
-    /// 所属模块名（用于判断「当前播放的是否是本模块的歌」）
-    let classifyName: String
 
     /// 点播放（行点击也是播放）
     let onPlay: () -> Void
@@ -68,11 +67,9 @@ struct MusicSongRow: View {
         .onTapGesture(perform: onPlay)
     }
 
-    /// 当前行是否就是正在播放的那首歌（且模块一致）
+    /// 当前行是否就是正在播放的那首歌（只按歌曲 id + 播放状态判断）
     private var isCurrentPlaying: Bool {
-        playerState.currentMusic?.id == music.id
-            && playerState.isPlaying
-            && playerState.classifyName == classifyName
+        playerState.currentMusic?.id == music.id && playerState.isPlaying
     }
 
     /// 播放图标：正在播放时用灰色播放中图标
