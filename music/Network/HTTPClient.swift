@@ -1662,7 +1662,7 @@ extension HTTPClient {
     /// - Parameter completion: 成功返回推荐歌曲，失败返回错误
 
     /// 会员套餐列表
-    /// 接口：GET /service/music/getVipPackageList（只返回上架套餐，按 sort、id 升序）
+    /// 接口：GET /service/pay/getVipPackageList（只返回上架套餐，按 sort、id 升序）
     func getVipPackageList(completion: @escaping (Result<[VipPackage], NetworkError>) -> Void) {
         request(endpoint: .getVipPackageList) { (result: Result<BaseResponse<[VipPackage]>, NetworkError>) in
             switch result {
@@ -1679,7 +1679,7 @@ extension HTTPClient {
     }
 
     /// 创建会员订单（只下单不改会员状态）
-    /// 接口：POST /service/music/createVipOrder?packageId=
+    /// 接口：POST /service/pay/createVipOrder?packageId=
     func createVipOrder(
         packageId: Int,
         completion: @escaping (Result<VipOrder, NetworkError>) -> Void
@@ -1699,7 +1699,7 @@ extension HTTPClient {
     }
 
     /// 支付会员订单（mock 支付，调用即成功并开通/续费会员）
-    /// 接口：POST /service/music/payVipOrder?orderNo=
+    /// 接口：POST /service/pay/payVipOrder?orderNo=
     func payVipOrder(
         orderNo: String,
         completion: @escaping (Result<VipOrder, NetworkError>) -> Void
@@ -1719,7 +1719,7 @@ extension HTTPClient {
     }
 
     /// 查询当前用户的会员情况（最近一次）
-    /// 接口：GET /service/music/getUserVipInfo
+    /// 接口：GET /service/pay/getUserVipInfo
     /// - Note: 没有会员记录时后端 `data` 为 null，这里返回 `.success(nil)`，不当作错误。
     func getUserVipInfo(completion: @escaping (Result<MusicUserVipInfo?, NetworkError>) -> Void) {
         request(endpoint: .getUserVipInfo) { (result: Result<BaseResponse<MusicUserVipInfo>, NetworkError>) in

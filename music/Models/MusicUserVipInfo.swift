@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// 用户会员情况（`GET /service/music/getUserVipInfo`）
+/// 用户会员情况（`GET /service/pay/getUserVipInfo`）
 ///
 /// 后端返回的是「最近一次」会员记录：没有记录时 `data` 为 null，或 `expireTime` 为 null。
 /// 是否有效会员：`isVip=true`（`isForever=1` 或 `expireTime > 当前时间`）。

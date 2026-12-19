@@ -277,6 +277,9 @@ showPlayerPage = true
 - AI 助手没有会话历史（每次进页面是新会话），没有文档上传/知识库
 - 播放记录无删除、评论无删除（后端缺接口）
 - 收藏夹重命名 / 排序、歌曲菜单（更多）目前是空实现
+- **会员接口在 pay 模块**（2026-12 从 music 抽出）：`GET /service/pay/getUserVipInfo`、
+  `GET /service/pay/getVipPackageList`、`POST /service/pay/createVipOrder?packageId=`、
+  `POST /service/pay/payVipOrder?orderNo=`，文档 `docs/api/pay.md`（旧的 `/service/music/*` 路径已 404）
 - **会员购买入口只是展示**：`MusicUserPage` 的 VIP 标签按 `getUserVipInfo` 的 `expireTime` 区分
   「未开通（无 VIP 标签）/ 已过期（灰色 VIP + 已过期N天）/ 有效（主题色 VIP + 剩余N天）/ 永久会员」，
   购物车图标（SF Symbols `cart`）是购买入口，点开 `VipPackageDialogView`：

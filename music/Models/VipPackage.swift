@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// 会员套餐（`GET /service/music/getVipPackageList`）
+/// 会员套餐（`GET /service/pay/getVipPackageList`）
 struct VipPackage: Codable, Identifiable, Hashable {
     var id: Int                 // 套餐 id
     var name: String            // 套餐名称（月度套餐 / 季度套餐 / 年度套餐…）
@@ -54,7 +54,7 @@ struct VipPackage: Codable, Identifiable, Hashable {
     var isRecommended: Bool { (isRecommend ?? 0) == 1 }
 }
 
-/// 会员订单（`POST /service/music/createVipOrder` / `payVipOrder` 返回）
+/// 会员订单（`POST /service/pay/createVipOrder` / `payVipOrder` 返回）
 struct VipOrder: Codable {
     var orderNo: String?        // 订单号
     var payStatus: Int?         // 0=待支付 1=已支付
