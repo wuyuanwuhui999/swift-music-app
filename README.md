@@ -248,7 +248,8 @@ MusicIndexPage（四 Tab 容器，对齐 uniapp MusicIndexPage.vue / flutter Mus
   · 【遗留】会员体系只做到「能放出声」：会员中心 / 开通套餐（`getVipPackageList`、`getUserVipInfo`）、
     试听角标与「开通会员听完整版」提示、试听时进度条总时长（当前仍显示完整时长）尚未处理。
 - 播放记录需要客户端主动上报：播放时调用 `POST /service/music/insertMusicRecord`
-  （body：`musicId` / `platform` / `version` / `device`，platform=ios、device=iPhone），
+  （body：`musicId` / `platform` / `version` / `device`，platform=ios、device=iPhone；
+  `categoryId` 可选 —— 分类列表返回的歌曲带这个字段就传，搜索/歌手列表没有就不传，后端据此写类别播放统计），
   已统一放在 `PlayerState.setMusic(autoPlay: true)`、切歌 `switchTo(index:)`、单曲循环重播 `handleTrackFinished()` 三处，上报失败只打日志、不影响播放。
 
 ### 剩余二级页面实现要点

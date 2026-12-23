@@ -40,6 +40,7 @@ struct Music: Codable, Identifiable, Equatable {
     var needVip: Int?              // 是否需要 VIP：1=需要
     var duration: Int?             // 歌曲总时长（秒，getMusicDetail 返回）
     var isPreview: Bool?           // 是否试听（true=当前用户听到的是试听片段）
+    var categoryId: Int?           // 分类 id（只有「按分类取音乐列表」接口会返回，搜索/歌手列表没有）
 
     /// 歌手展示名（为空时兜底为「未知歌手」）
     var displayAuthorName: String {
@@ -59,7 +60,7 @@ struct Music: Codable, Identifiable, Equatable {
         case publishDate, audioId, albumAudioId, audioGroupId, isHot, cover, playUrl
         case localPlayUrl, sourceName, sourceUrl, createTime, updateTime, label, lyrics
         case isLike, isFavorite, times
-        case localPreviewUrl, needVip, duration, isPreview
+        case localPreviewUrl, needVip, duration, isPreview, categoryId
     }
 
     /// 自定义解码：后端部分数值字段（bigint 主键等）可能返回字符串，这里统一做兼容处理
@@ -76,6 +77,7 @@ struct Music: Codable, Identifiable, Equatable {
         isFavorite = c.flexibleInt(.isFavorite)
         times = c.flexibleInt(.times)
         needVip = c.flexibleInt(.needVip)
+        categoryId = c.flexibleInt(.categoryId)
         duration = c.flexibleInt(.duration)
         localPreviewUrl = c.flexibleString(.localPreviewUrl)
         // isPreview 后端可能返回 true/false/null，也可能返回 1/0

@@ -234,7 +234,7 @@ showPlayerPage = true
 | 10 | 字段类型不稳定：`total` 可能是字符串、`authorId` 可能是字符串 | 所有模型走 `DecodingHelpers` 宽容解码 |
 | 11 | 封面地址有三种形态：完整 URL、相对路径、带 `{size}` 的 CDN 地址 | 一律走 `MusicUtils.coverURL()`；外链 `http` 自动升 `https`，本地 `127.0.0.1` 保持不变（ATS） |
 | 13 | 所有音乐列表接口的 `localPlayUrl` / `playUrl` 都返回空，播放地址只能由 `GET /service/music/getMusicDetail?musicId=` 下发（同时返回 `duration` 总时长、`isPreview` 是否试听） | `PlayerState.prepareAndPlay` 先取详情再播；详情按 musicId 内存缓存（重复播放不重复请求，重启后缓存恢复的歌曲会重新拉取）；`duration` 为空跳过该曲；`isPreview` 播完直接下一首 |
-| 12 | 播放记录需要客户端主动上报：`POST /service/music/insertMusicRecord`（body：musicId、platform、version、device，其中 platform=ios、device=iPhone），不调接口「我的 → 最近播放」就一直没数据 | 已统一在 `PlayerState.setMusic(autoPlay: true)`、切歌 `switchTo(index:)`、单曲循环重播 `handleTrackFinished()` 里上报（`Constants.ClientInfo` 给 platform/version/device），失败只打日志、不影响播放 |
+| 12 | 播放记录需要客户端主动上报：`POST /service/music/insertMusicRecord`（body：musicId、platform、version、device，另 `categoryId` 可选 —— 只有 `getMusicListByCategoryId` 的歌曲带，搜索/歌手列表没有），不调接口「我的 → 最近播放」就一直没数据 | 已统一在 `PlayerState.setMusic(autoPlay: true)`、切歌 `switchTo(index:)`、单曲循环重播 `handleTrackFinished()` 里上报（`Constants.ClientInfo` 给 platform/version/device），失败只打日志、不影响播放 |
 
 ---
 

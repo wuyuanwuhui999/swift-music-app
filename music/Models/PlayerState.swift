@@ -235,7 +235,8 @@ final class PlayerState: ObservableObject {
     /// 上报播放记录（`POST /service/music/insertMusicRecord`）
     /// 失败只打日志，不影响播放
     private func recordPlay(_ music: Music) {
-        HTTPClient.shared.insertMusicRecord(musicId: music.id) { result in
+        // categoryId 只有分类列表返回的歌曲才有（搜索 / 歌手列表没有），有就传、没有就不传
+        HTTPClient.shared.insertMusicRecord(musicId: music.id, categoryId: music.categoryId) { result in
             if case .failure(let error) = result {
                 print("⚠️ 上报播放记录失败: \(error.localizedDescription)")
             }
@@ -287,6 +288,7 @@ final class PlayerState: ObservableObject {
             current.duration = detail.duration ?? current.duration
             current.needVip = detail.needVip ?? current.needVip
             current.isPreview = detail.isPreview ?? current.isPreview
+            current.categoryId = current.categoryId ?? detail.categoryId
             current.lyrics = detail.lyrics ?? current.lyrics
             if let like = detail.isLike { current.isLike = like }
             currentMusic = current

@@ -1995,20 +1995,26 @@ extension HTTPClient {
     ///   - platform: 平台（ios）
     ///   - version: App 版本号
     ///   - device: 设备型号（iPhone / iPad）
+    ///   - categoryId: 播放时所在分类的 id（可选：分类列表返回的歌曲带这个字段，搜索 / 歌手列表没有，有就传没有就不传）
     /// - Note: 与 uniapp `useStore.setMusic / setClassifyMusic` 一致，只在真正播放时上报，失败不影响播放。
     func insertMusicRecord(
         musicId: Int,
         platform: String = Constants.ClientInfo.platform,
         version: String = Constants.ClientInfo.version,
         device: String = Constants.ClientInfo.device,
+        categoryId: Int? = nil,
         completion: ((Result<Int, NetworkError>) -> Void)? = nil
     ) {
-        let parameters: [String: Any] = [
+        var parameters: [String: Any] = [
             "musicId": musicId,
             "platform": platform,
             "version": version,
             "device": device
         ]
+        // 分类列表来的歌曲带 categoryId（后端据此写类别播放统计），其它来源不传
+        if let categoryId = categoryId {
+            parameters["categoryId"] = categoryId
+        }
 
         request(endpoint: .insertMusicRecord, parameters: parameters) { (result: Result<BaseResponse<Int>, NetworkError>) in
             switch result {
