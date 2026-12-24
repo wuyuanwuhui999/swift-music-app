@@ -74,6 +74,7 @@ enum APIEndpoint {
     case getMusicLike
     case getMusicRecord
     case insertMusicRecord
+    case updateMusicRecordPlayDuration
     case getUserVipInfo
     case getVipPackageList
     case createVipOrder
@@ -218,6 +219,8 @@ enum APIEndpoint {
             return Constants.API.getMusicRecord
         case .insertMusicRecord:
             return Constants.API.insertMusicRecord
+        case .updateMusicRecordPlayDuration:
+            return Constants.API.updateMusicRecordPlayDuration
         case .getUserVipInfo:
             return Constants.API.getUserVipInfo
         case .getVipPackageList:
@@ -256,7 +259,7 @@ enum APIEndpoint {
     
     var method: String {
         switch self {
-        case .login, .register, .sendEmailVertifyCode, .loginByEmail, .logout, .createDir, .uploadDoc, .updateAvater, .vertifyUser, .resetPassword, .addTenantUser,.addCompanyUser,.insertPrompt,.addModel,.insertMusicLike,.saveLike,.insertComment,.insertCircle,.insertFavoriteDirectory,.insertFavoriteAuthor,.insertMusicFavorite,.insertMusicRecord,.createVipOrder,.payVipOrder:
+        case .login, .register, .sendEmailVertifyCode, .loginByEmail, .logout, .createDir, .uploadDoc, .updateAvater, .vertifyUser, .resetPassword, .addTenantUser,.addCompanyUser,.insertPrompt,.addModel,.insertMusicLike,.saveLike,.insertComment,.insertCircle,.insertFavoriteDirectory,.insertFavoriteAuthor,.insertMusicFavorite,.insertMusicRecord,.createVipOrder,.payVipOrder,.updateMusicRecordPlayDuration:
             return "POST"
         case .getUserData, .getCompanyList, .getTenantList, .getModelList, .getDirectoryList, .getDocListByDirId, .getPublicDocList, .getChatHistory, .getChatHistoryByChatId, .getPrompt, .getTenantUserList, .getCompanyUsers, .searchCompanyUsers,.searchTenantUsers,.getDepartments,.getPositions,.getPromptList,.getKeywordMusic,.getMusicDetail,.getUserVipInfo,.getVipPackageList,.getMusicCategory,.getMusicListByCategoryId,.getMusicAuthorListByCategoryId,.searchMusic,.getMusicListByAuthorId,.getCircleListByType,.getMusicLike,.getMusicRecord,.getFavoriteAuthor,.getMusicAuthorCategory,.getFavoriteDirectory,.getCommentCount,.getTopCommentList,.getMusicListByFavoriteId,.isMusicFavorite:
             return "GET"

@@ -249,7 +249,10 @@ MusicIndexPage（四 Tab 容器，对齐 uniapp MusicIndexPage.vue / flutter Mus
     试听角标与「开通会员听完整版」提示、试听时进度条总时长（当前仍显示完整时长）尚未处理。
 - 播放记录需要客户端主动上报：播放时调用 `POST /service/music/insertMusicRecord`
   （body：`musicId` / `platform` / `version` / `device`，platform=ios、device=iPhone；
-  `categoryId` 可选 —— 分类列表返回的歌曲带这个字段就传，搜索/歌手列表没有就不传，后端据此写类别播放统计），
+  `categoryId` 可选 —— 分类列表返回的歌曲带这个字段就传，搜索/歌手列表没有就不传，后端据此写类别播放统计）。
+  接口返回的 `data` 是播放记录对象，`data.id` 存下来作为 `recordId`；
+  在**播完 / 切歌 / 退到后台（退出 App）**时调 `POST /service/music/updateMusicRecordPlayDuration`
+  上报 `{ recordId, playDuration }`（本次播放秒数，不含暂停；服务端取 max，重复上报幂等），
   已统一放在 `PlayerState.setMusic(autoPlay: true)`、切歌 `switchTo(index:)`、单曲循环重播 `handleTrackFinished()` 三处，上报失败只打日志、不影响播放。
 
 ### 剩余二级页面实现要点

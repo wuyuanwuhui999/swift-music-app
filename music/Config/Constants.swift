@@ -169,6 +169,7 @@ struct Constants {
         static let getMusicLike = "/service/music/getMusicLike"
         static let getMusicRecord = "/service/music/getMusicRecord"
         static let insertMusicRecord = "/service/music/insertMusicRecord"
+        static let updateMusicRecordPlayDuration = "/service/music/updateMusicRecordPlayDuration"
         static let getUserVipInfo = "/service/pay/getUserVipInfo"
         static let getVipPackageList = "/service/pay/getVipPackageList"
         static let createVipOrder = "/service/pay/createVipOrder"

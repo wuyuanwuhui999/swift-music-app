@@ -7,6 +7,9 @@
 
 import Foundation
 import Combine
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// 循环播放模式（与 uniapp 版本 `LoopModeEnum` 一致）
 enum LoopMode: String, CaseIterable {
@@ -65,6 +68,10 @@ final class PlayerState: ObservableObject {
     private var detailCache: [Int: Music] = [:]
     /// 连续跳过（时长为空 / 详情失败）的次数，防止整个列表都放不了时死循环
     private var skipCount = 0
+    /// 本次播放对应的播放记录 id（`insertMusicRecord` 返回的 data.id），上报播放时长用
+    private var currentRecordId: Int?
+    /// 上面的 record 属于哪首歌（防快速切歌时把旧记录 id 存下来 / 报错时长）
+    private var recordMusicId: Int?
 
     private init() {
         // 把播放引擎的状态桥接出来，UI 只依赖 PlayerState
@@ -79,6 +86,21 @@ final class PlayerState: ObservableObject {
         engine.onFinish = { [weak self] in
             self?.handleTrackFinished()
         }
+
+        // 播放中退到后台 / 退出 App：上报本次播放时长
+        #if canImport(UIKit)
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            // 退到后台只上报进度，不清记录（回到前台继续播时还能按更大进度再报，服务端取 max）
+            self?.reportPlayDuration(reset: false)
+        }
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.willTerminateNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.reportPlayDuration(reset: false)
+        }
+        #endif
     }
 
     // MARK: - 设置数据
@@ -225,6 +247,8 @@ final class PlayerState: ObservableObject {
     /// 切歌并播放
     private func switchTo(index: Int) {
         guard musicList.indices.contains(index) else { return }
+        // 切歌前把上一首的播放时长报了（按当前进度）
+        reportPlayDuration()
         let music = musicList[index]
         currentMusic = music
         saveMusicToCache(music)
@@ -233,12 +257,48 @@ final class PlayerState: ObservableObject {
     }
 
     /// 上报播放记录（`POST /service/music/insertMusicRecord`）
-    /// 失败只打日志，不影响播放
+    /// 返回的 `data.id` 存下来，之后上报播放时长要当 recordId 用；失败只打日志，不影响播放
     private func recordPlay(_ music: Music) {
+        let musicId = music.id
         // categoryId 只有分类列表返回的歌曲才有（搜索 / 歌手列表没有），有就传、没有就不传
-        HTTPClient.shared.insertMusicRecord(musicId: music.id, categoryId: music.categoryId) { result in
+        HTTPClient.shared.insertMusicRecord(musicId: musicId, categoryId: music.categoryId) { [weak self] result in
+            guard let self = self else { return }
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let record):
+                    // 只接受当前歌曲的记录，避免快速切歌时把上一首的 recordId 存下来
+                    if self.currentMusic?.id == musicId, let recordId = record.id {
+                        self.currentRecordId = recordId
+                        self.recordMusicId = musicId
+                    }
+                case .failure(let error):
+                    print("⚠️ 上报播放记录失败: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
+
+    /// 上报本次播放时长（`POST /service/music/updateMusicRecordPlayDuration`）
+    /// 调用时机：播完 / 切歌 / 退出 App；`playDuration` 是本次实际播放秒数（不含暂停）
+    /// - Parameters:
+    ///   - seconds: 指定秒数（播完时直接给整首歌时长），不传则取当前播放进度
+    ///   - reset: 是否清掉 recordId（播完/切歌后这次播放结束，后续会新建记录）
+    private func reportPlayDuration(seconds: Int? = nil, reset: Bool = true) {
+        guard let recordId = currentRecordId,
+              let musicId = recordMusicId,
+              currentMusic?.id == musicId else { return }
+
+        if reset {
+            currentRecordId = nil
+            recordMusicId = nil
+        }
+
+        let played = seconds ?? Int(position.rounded())
+        guard played > 0 else { return }
+
+        HTTPClient.shared.updateMusicRecordPlayDuration(recordId: recordId, playDuration: played) { result in
             if case .failure(let error) = result {
-                print("⚠️ 上报播放记录失败: \(error.localizedDescription)")
+                print("⚠️ 上报播放时长失败: \(error.localizedDescription)")
             }
         }
     }
@@ -323,6 +383,9 @@ final class PlayerState: ObservableObject {
 
     /// 一首播完后的处理
     private func handleTrackFinished() {
+        // 播完了：先按整首歌时长上报本次播放时长，再决定重播 / 下一首
+        reportPlayDuration(seconds: Int(duration.rounded()))
+
         // 试听歌曲（会员歌曲 + 非会员，通常只有半首）：播完直接下一首，不参与单曲循环
         if isPreview {
             playNext()

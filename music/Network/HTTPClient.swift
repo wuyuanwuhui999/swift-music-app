@@ -2003,7 +2003,7 @@ extension HTTPClient {
         version: String = Constants.ClientInfo.version,
         device: String = Constants.ClientInfo.device,
         categoryId: Int? = nil,
-        completion: ((Result<Int, NetworkError>) -> Void)? = nil
+        completion: ((Result<MusicRecord, NetworkError>) -> Void)? = nil
     ) {
         var parameters: [String: Any] = [
             "musicId": musicId,
@@ -2016,13 +2016,43 @@ extension HTTPClient {
             parameters["categoryId"] = categoryId
         }
 
-        request(endpoint: .insertMusicRecord, parameters: parameters) { (result: Result<BaseResponse<Int>, NetworkError>) in
+        request(endpoint: .insertMusicRecord, parameters: parameters) { (result: Result<BaseResponse<MusicRecord>, NetworkError>) in
             switch result {
             case .success(let response):
                 if response.isSuccess {
-                    completion?(.success(response.data ?? 0))
+                    completion?(.success(response.data ?? MusicRecord()))
                 } else {
                     completion?(.failure(.custom(message: response.msg ?? "上报播放记录失败")))
+                }
+            case .failure(let error):
+                completion?(.failure(error))
+            }
+        }
+    }
+
+    /// 上报本次播放时长（播完 / 切歌 / 退出 App 时调用，播放中不心跳上报）
+    /// 接口：POST /service/music/updateMusicRecordPlayDuration
+    /// - Parameters:
+    ///   - recordId: `insertMusicRecord` 返回的 `data.id`（按记录粒度上报）
+    ///   - playDuration: 本次实际播放时长（秒，不含暂停）
+    /// - Note: 服务端是「覆盖式 + 只增不减」（取 max(旧值, 新值)），重复上报同值幂等。
+    func updateMusicRecordPlayDuration(
+        recordId: Int,
+        playDuration: Int,
+        completion: ((Result<MusicRecordDurationResult, NetworkError>) -> Void)? = nil
+    ) {
+        let parameters: [String: Any] = [
+            "recordId": recordId,
+            "playDuration": playDuration
+        ]
+
+        request(endpoint: .updateMusicRecordPlayDuration, parameters: parameters) { (result: Result<BaseResponse<MusicRecordDurationResult>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.isSuccess {
+                    completion?(.success(response.data ?? MusicRecordDurationResult()))
+                } else {
+                    completion?(.failure(.custom(message: response.msg ?? "上报播放时长失败")))
                 }
             case .failure(let error):
                 completion?(.failure(error))
