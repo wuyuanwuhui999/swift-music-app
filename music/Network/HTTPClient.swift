@@ -1736,6 +1736,33 @@ extension HTTPClient {
         }
     }
 
+    /// 猜你喜欢（播放热度榜，分页）
+    /// 接口：GET /service/music/getRecommendMusic?pageNum=&pageSize=
+    /// - Note: 按 `music_play_stat.play_count` 降序；列表不返回播放地址（播放要走 `getMusicDetail`）
+    func getRecommendMusic(
+        pageNum: Int = 1,
+        pageSize: Int = Constants.MusicConfig.pageSize,
+        completion: @escaping (Result<([Music], Int), NetworkError>) -> Void
+    ) {
+        let parameters: [String: Any] = [
+            "pageNum": pageNum,
+            "pageSize": pageSize
+        ]
+
+        request(endpoint: .getRecommendMusic, parameters: parameters) { (result: Result<BaseResponse<[Music]>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.isSuccess {
+                    completion(.success((response.data ?? [], response.total ?? 0)))
+                } else {
+                    completion(.failure(.custom(message: response.msg ?? "获取推荐歌曲失败")))
+                }
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
     /// 歌曲详情（播放页用）
     /// 接口：GET /service/music/getMusicDetail?musicId=
     ///

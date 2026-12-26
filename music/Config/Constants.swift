@@ -154,6 +154,7 @@ struct Constants {
 
         // MARK: - 音乐模块（music-service）
         static let getMusicDetail = "/service/music/getMusicDetail"
+        static let getRecommendMusic = "/service/music/getRecommendMusic"
         static let getKeywordMusic = "/service/music/getKeywordMusic"
         static let getMusicCategory = "/service/music/getMusicCategory"
         static let getMusicListByCategoryId = "/service/music/getMusicListByCategoryId"

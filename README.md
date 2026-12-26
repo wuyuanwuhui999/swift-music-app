@@ -70,7 +70,7 @@ swift-music-app/music/                     # Git 仓库根
 │   │   ├── UserInfoPage.swift             # 用户信息
 │   │   ├── MusicIndexPage.swift           # 主页：四 Tab 容器 + 底部迷你播放器
 │   │   ├── MusicHomePage.swift            # 首页 Tab：搜索栏 + 分类入口 + 榜单/歌手模块
-│   │   ├── MusicRecommentPage.swift       # 推荐 Tab：带名次的推荐歌曲列表（categoryId 固定为 1）
+│   │   ├── MusicRecommentPage.swift       # 推荐 Tab：带名次的推荐歌曲列表（getRecommendMusic 分页）
 │   │   ├── MusicCirclePage.swift          # 音乐圈 Tab：动态流 + 点赞 / 评论 / 二级回复
 │   │   ├── MusicUserPage.swift            # 我的 Tab：用户信息 + 收藏夹 + 喜欢 + 关注歌手 + 播放记录
 │   │   ├── MusicPlayerPage.swift          # 播放页：模糊背景 + 唱片 + 歌词 + 进度 + 控制栏

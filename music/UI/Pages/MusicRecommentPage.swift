@@ -13,8 +13,8 @@ import SwiftUI
 /// 一个带名次的推荐歌曲列表（前三名奖牌图标），下拉刷新、滚动到底加载更多，
 /// 点击播放会切歌并把整个列表作为播放列表带进播放页。
 ///
-/// 分类来源：固定 `categoryId = 1`（对齐 uniapp `MusicRecommentComponent`）。
-/// 这个分类后端有真实数据（400+ 首），只是不在首页的分类列表里展示，所以不能按分类列表去取。
+/// 数据来源：`GET /service/music/getRecommendMusic`（猜你喜欢 / 播放热度榜，分页）。
+/// 原来用的 `getMusicListByCategoryId(categoryId: 1)` 已废弃，后端改为按播放热度推荐。
 struct MusicRecommentPage: View {
     @ObservedObject private var playerState = PlayerState.shared
 
@@ -24,8 +24,6 @@ struct MusicRecommentPage: View {
     @State private var pageNum = 1
     /// 接口返回的总条数
     @State private var total = 0
-    /// 推荐分类 id（后端固定为 1，有数据但不在首页分类列表里展示）
-    private let categoryId = 1
     /// 是否正在请求
     @State private var isLoading = false
     /// 是否展示播放页
@@ -143,8 +141,7 @@ struct MusicRecommentPage: View {
 
     /// 拉取指定页
     private func fetch(page: Int, replace: Bool, completion: (() -> Void)? = nil) {
-        HTTPClient.shared.getMusicListByCategoryId(
-            categoryId: categoryId,
+        HTTPClient.shared.getRecommendMusic(
             pageNum: page,
             pageSize: pageSize
         ) { result in
@@ -186,8 +183,7 @@ struct MusicRecommentPage: View {
             playerState.setMusic(music, autoPlay: true)
 
             if playerState.classifyName != classifyName {
-                HTTPClient.shared.getMusicListByCategoryId(
-                    categoryId: categoryId,
+                HTTPClient.shared.getRecommendMusic(
                     pageNum: 1,
                     pageSize: Constants.MusicConfig.maxPlaylistCount
                 ) { result in
