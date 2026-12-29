@@ -8,7 +8,6 @@ struct Constants {
     static let baseURL = "http://127.0.0.1:4000"
     
     // WebSocket 地址
-    static let webSocketURL = "ws://127.0.0.1:4000/service/chat/ws/chat"
         
     // 其他常量配置
     struct Timeout {
@@ -148,6 +147,8 @@ struct Constants {
         static let insertPrompt = "/service/prompt/insertPrompt"
         
         static let getModelList = "/service/chat/getModelList"
+        /// 智能体对话（HTTP 流式，替代原来的 WS /service/chat/ws/chat）
+        static let agentChat = "/service/agent/chat"
         static let addModel = "/service/chat/addModel"
         static let deleteModel = "/service/chat/deleteModel/{modelId}"
         static let updateModel = "/service/chat/updateModel"

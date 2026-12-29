@@ -18,7 +18,7 @@ import SwiftUI
 ///
 /// 接口：
 /// - `GET /service/chat/getModelList?companyId=` 模型列表
-/// - `WS /service/chat/ws/chat?token=` 流式对话（`WebSocketManager`）
+/// - `POST /service/agent/chat` 流式对话（`AgentChatService`，文本流，结尾 `[completed]`）
 struct ChatPage: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -46,8 +46,6 @@ struct ChatPage: View {
     @State private var isReceiving = false
     /// 轻提示
     @State private var alertMessage: String?
-
-    @ObservedObject private var socket = WebSocketManager.shared
 
     var body: some View {
         VStack(spacing: 0) {
@@ -97,7 +95,8 @@ struct ChatPage: View {
             Text(alertMessage ?? "")
         }
         .onDisappear {
-            socket.disconnect()
+            // 离开页面取消未完成的流式回复
+            AgentChatService.shared.cancel()
         }
     }
 
@@ -258,23 +257,24 @@ struct ChatPage: View {
         let aiIndex = messages.count - 1
         let model = models[activeModelIndex]
 
-        socket.connect(
-            modelId: model.id,
-            chatId: chatId,
-            tenantId: "",
-            companyId: Constants.ChatConfig.companyId,
+        AgentChatService.shared.chat(
             prompt: text,
+            chatId: chatId,
+            modelId: model.id,
             showThink: Constants.ChatConfig.showThink,
-            language: Constants.ChatConfig.language,
-            onMessage: { chunk in
+            tenantId: "",
+            onChunk: { chunk in
                 guard messages.indices.contains(aiIndex) else { return }
                 messages[aiIndex].text += chunk
             },
-            onComplete: {
+            onComplete: { error in
                 if messages.indices.contains(aiIndex) {
                     messages[aiIndex].isStreaming = false
                 }
                 isReceiving = false
+                if let error = error {
+                    alertMessage = "AI 回复失败：\(error)"
+                }
             }
         )
     }

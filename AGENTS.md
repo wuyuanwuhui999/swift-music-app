@@ -61,7 +61,7 @@ xcrun simctl io booted screenshot /tmp/shot.png
 
 - 登录：`/service/user/login` 的 `password` 字段要传**明文密码的 MD5（32 位小写）**，客户端不要传明文。
   测试账号请自行在本地后端注册，**任何账号、密码、token 都不要提交进仓库**（本仓库历史里也没有）。
-- 后端地址、WebSocket 地址都在 `music/Config/Constants.swift` 顶部：
+- 后端地址在 `music/Config/Constants.swift` 顶部：
   `baseURL` / `webSocketURL`，换环境只改这两行。
 
 ---
@@ -77,7 +77,7 @@ music/
 │   ├── Api/APIEndpoints.swift          # 接口枚举（path + method 映射），约 200 个接口值
 │   ├── Network/
 │   │   ├── HTTPClient.swift            # 网络单例，按模块分 extension：用户/音乐/社交/我的/搜索/评论/收藏
-│   │   └── WebSocketManager.swift      # AI 对话 WebSocket（流式接收）
+│   │   └── AgentChatService.swift      # AI 对话（POST /service/agent/chat 流式）
 │   ├── Models/                         # 数据模型 + 全局状态
 │   │   ├── AppState.swift              # 登录态、userData、currentPrompt（@Published 单例）
 │   │   ├── PlayerState.swift           # 播放门面：当前歌曲 / 播放列表 / 循环模式 / 进度 / classifyName
@@ -186,7 +186,7 @@ showPlayerPage = true
 | 收藏夹详情 | `FavoriteMusicPage` | 我的页收藏夹行 |
 | 个人信息 | `EditUserInfoPage` | 我的页用户卡编辑按钮、首页搜索栏头像 |
 | 修改密码 | `UpdatePasswordPage` | 个人信息页 |
-| AI 助手 | `ChatPage` | 首页搜索栏 AI 图标（WebSocket 流式） |
+| AI 助手 | `ChatPage` | 首页搜索栏 AI 图标（`POST /service/agent/chat` HTTP 流式） |
 
 ### 关键可复用组件
 
