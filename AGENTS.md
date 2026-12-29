@@ -186,7 +186,7 @@ showPlayerPage = true
 | 收藏夹详情 | `FavoriteMusicPage` | 我的页收藏夹行 |
 | 个人信息 | `EditUserInfoPage` | 我的页用户卡编辑按钮、首页搜索栏头像 |
 | 修改密码 | `UpdatePasswordPage` | 个人信息页 |
-| AI 助手 | `ChatPage` | 首页搜索栏 AI 图标（`POST /service/agent/chat` HTTP 流式） |
+| AI 助手 | `ChatPage` | 首页搜索栏 AI 图标（`POST /service/agent/chat` HTTP 流式；右上角更多 → 会话记录抽屉） |
 
 ### 关键可复用组件
 
@@ -274,7 +274,7 @@ showPlayerPage = true
 
 - **后台播放 / 锁屏控制**：需要 `UIBackgroundModes=audio` + `MPNowPlayingInfoCenter` + `MPRemoteCommandCenter`（当前只在 App 内播放）
 - 搜索历史只支持清空全部，没有单条删除
-- AI 助手没有会话历史（每次进页面是新会话），没有文档上传/知识库
+- AI 助手会话历史：右上角更多 → 会话记录（`GET /service/agent/getChatSessionList` 分页），点某条调 `GET /service/agent/getChatHistoryDetail` 把该会话铺到聊天框；旧的 `getChatHistory` 已删除。回复里的 `<music>` 标签目前按纯文本显示，没解析成音乐卡片；没有文档上传/知识库
 - 播放记录无删除、评论无删除（后端缺接口）
 - 收藏夹重命名 / 排序、歌曲菜单（更多）目前是空实现
 - **会员接口在 pay 模块**（2026-12 从 music 抽出）：`GET /service/pay/getUserVipInfo`、

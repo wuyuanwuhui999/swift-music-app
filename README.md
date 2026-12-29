@@ -88,7 +88,7 @@ swift-music-app/music/                     # Git 仓库根
 │   │   ├── FavoriteMusicPage.swift        # 收藏夹详情（长按移出收藏夹）
 │   │   ├── EditUserInfoPage.swift         # 个人信息（头像/昵称/邮箱/性别/签名/改密/退出）
 │   │   ├── UpdatePasswordPage.swift       # 修改密码
-│   │   ├── ChatPage.swift                 # AI 助手（HTTP 流式对话）
+│   │   ├── ChatPage.swift                 # AI 助手（HTTP 流式对话 + 会话记录抽屉）
 │   ├── UI/Components/                     # 组件
 │   │   ├── AppLogo.swift                  # 应用 Logo（icon_logo）
 │   │   ├── CustomTextField.swift          # 圆角输入框
@@ -270,7 +270,7 @@ MusicIndexPage（四 Tab 容器，对齐 uniapp MusicIndexPage.vue / flutter Mus
 | 收藏夹详情 | `FavoriteMusicPage` | 我的页收藏夹行「播放」 | 分页 + 点歌播放 + **长按从收藏夹移出** |
 | 个人信息 | `EditUserInfoPage` | 我的页用户卡片「编辑」 | 头像相册上传、昵称/邮箱/签名弹窗编辑、性别选择、修改密码、退出登录 |
 | 修改密码 | `UpdatePasswordPage` | 个人信息页 | 原密码 + 新密码 + 确认，两次不一致本地拦截 |
-| AI 助手 | `ChatPage` | 首页搜索栏 AI 图标 | `POST /service/agent/chat` 流式对话，用户/助手气泡，模型可切换 |
+| AI 助手 | `ChatPage` | 首页搜索栏 AI 图标 | `POST /service/agent/chat` 流式对话，用户/助手气泡，模型可切换；右上角更多 → 会话记录（左侧抽屉，`getChatSessionList` 分页），点某条调 `getChatHistoryDetail` 把该会话多轮对话铺到聊天框 |
 
 **接口补充（本页新增）**
 

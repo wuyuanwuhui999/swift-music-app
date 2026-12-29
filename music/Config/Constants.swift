@@ -62,6 +62,10 @@ struct Constants {
         static let language = "中文"
         /// 是否展示思考过程
         static let showThink = true
+        /// 会话记录每页数量（会话列表）
+        static let sessionPageSize = 10
+        /// 会话详情每页数量（点会话时一次拉 100 条，覆盖整段会话）
+        static let detailPageSize = 100
         /// 语音 / 文字输入框高度
         static let inputHeight = Dimens.inputHeight
     }
@@ -115,8 +119,10 @@ struct Constants {
         static let getDocListByDirId = "/service/chat/getDocListByDirId"
         static let getPublicDocList = "/service/chat/getPublicDocList"
         static let createDir = "/service/chat/createDir"
-        static let getChatHistory = "/service/chat/getChatHistory"
-        static let getChatHistoryByChatId = "/service/chat/getChatHistoryByChatId"
+        /// 智能体会话列表（每个 chatId 一条，分页）
+        static let getChatSessionList = "/service/agent/getChatSessionList"
+        /// 某个会话的多轮对话详情（分页）
+        static let getChatHistoryDetail = "/service/agent/getChatHistoryDetail"
         static let uploadDoc = "/service/chat/uploadDoc"
         static let deleteDoc = "/service/chat/deleteDoc/{docId}"
         static let updateDocPermission = "/service/chat/updateDocPermission"
