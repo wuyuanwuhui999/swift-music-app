@@ -42,7 +42,7 @@ struct ChatPage: View {
     @State private var showModelPicker = false
     /// 消息列表（初始放一条欢迎语气泡，和 AI 回复同款气泡样式）
     @State private var messages: [ChatItem] = [
-        ChatItem(isUser: false, text: "您好，我是智能音乐助手小吴同学，请问有什么可以帮助您", isWelcome: true)
+        ChatItem(isUser: false, text: "您好，我是智能音乐助手小吴同学！找歌、推荐歌曲、管理收藏夹、分享音乐到音乐圈，查看和购买会员套餐，都可以直接告诉我。", isWelcome: true)
     ]
     /// 输入内容
     @State private var inputText = ""
