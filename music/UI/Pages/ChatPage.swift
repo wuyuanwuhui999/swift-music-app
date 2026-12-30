@@ -30,6 +30,8 @@ struct ChatPage: View {
         let isUser: Bool
         var text: String
         var isStreaming: Bool = false
+        /// 是否是开场欢迎语气泡（用户发消息 / 打开历史会话后移除）
+        var isWelcome: Bool = false
     }
 
     /// 模型列表
@@ -38,8 +40,10 @@ struct ChatPage: View {
     @State private var activeModelIndex = 0
     /// 是否展示模型选择
     @State private var showModelPicker = false
-    /// 消息列表
-    @State private var messages: [ChatItem] = []
+    /// 消息列表（初始放一条欢迎语气泡，和 AI 回复同款气泡样式）
+    @State private var messages: [ChatItem] = [
+        ChatItem(isUser: false, text: "您好，我是智能音乐助手小吴同学，请问有什么可以帮助您", isWelcome: true)
+    ]
     /// 输入内容
     @State private var inputText = ""
     /// 本次会话 id
@@ -64,6 +68,7 @@ struct ChatPage: View {
     @State private var showPlayerPage = false
 
     @ObservedObject private var playerState = PlayerState.shared
+    @ObservedObject private var appState = AppState.shared
     /// 轻提示
     @State private var alertMessage: String?
 
@@ -75,13 +80,9 @@ struct ChatPage: View {
                 ScrollViewReader { proxy in
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack(spacing: Dimens.middleMargin) {
-                            if messages.isEmpty {
-                                welcomeView
-                            } else {
-                                ForEach(messages) { item in
-                                    bubble(for: item)
-                                        .id(item.id)
-                                }
+                            ForEach(messages) { item in
+                                bubble(for: item)
+                                    .id(item.id)
                             }
                         }
                         .padding(Dimens.middleMargin)
@@ -266,28 +267,13 @@ struct ChatPage: View {
     }
 
     /// 空态欢迎语
-    private var welcomeView: some View {
-        VStack(spacing: Dimens.middleMargin) {
-            Image("icon_ai")
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: Dimens.bigIcon, height: Dimens.bigIcon)
-
-            Text("您好，我是智能音乐助手小吴同学，请问有什么可以帮助您")
-                .font(.system(size: Dimens.normalFont))
-                .foregroundColor(Colors.subColor)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, Dimens.bigIcon)
-    }
-
     /// 消息气泡
     private func bubble(for item: ChatItem) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            if item.isUser { Spacer(minLength: Dimens.bigIcon) }
-
+        HStack(alignment: .top, spacing: Dimens.smallMargin) {
             if item.isUser {
+                // 用户消息：气泡靠右，当前用户头像在最右边
+                Spacer(minLength: Dimens.smallAvater)
+
                 Text(item.text)
                     .font(.system(size: Dimens.normalFont))
                     .foregroundColor(Colors.whiteColor)
@@ -295,8 +281,16 @@ struct ChatPage: View {
                     .background(Colors.primaryColor)
                     .cornerRadius(Dimens.borderRadius)
                     .textSelection(.enabled)
+
+                UserAvatar(avatar: appState.userData?.avater, size: Dimens.smallAvater)
             } else {
-                // AI 回复：正文按 markdown 渲染，<music> 标签渲染成音乐卡片
+                // AI 回复：icon_ai 头像在左，气泡靠左
+                Image("icon_ai")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: Dimens.smallAvater, height: Dimens.smallAvater)
+
+                // 正文按 markdown 渲染，<music> 标签渲染成音乐卡片
                 VStack(alignment: .leading, spacing: Dimens.smallMargin) {
                     if item.isStreaming && item.text.isEmpty {
                         Text("正在思考...")
@@ -316,9 +310,9 @@ struct ChatPage: View {
                 .padding(Dimens.middleMargin)
                 .background(Colors.whiteColor)
                 .cornerRadius(Dimens.borderRadius)
-            }
 
-            if !item.isUser { Spacer(minLength: Dimens.bigIcon) }
+                Spacer(minLength: Dimens.smallAvater)
+            }
         }
     }
 
@@ -488,6 +482,9 @@ struct ChatPage: View {
 
         inputText = ""
         isReceiving = true
+
+        // 用户发消息后，把开场欢迎语气泡移除
+        messages.removeAll { $0.isWelcome }
 
         messages.append(ChatItem(isUser: true, text: text))
         messages.append(ChatItem(isUser: false, text: "", isStreaming: true))
