@@ -41,6 +41,8 @@ struct Constants {
         /// 「推荐歌手」模块展示的歌手数
         static let homeSingerCount = 4
         /// 推荐页播放列表所属模块名（对齐 uniapp 推荐页的 "推荐歌曲"）
+        /// AI 对话返回的歌曲列表，进入播放器时的播放分类名称（对齐 uniapp CHAT_MUSIC_CLASSIFY_NAME）
+        static let chatClassifyName = "智能推荐"
         static let recommendClassifyName = "推荐歌曲"
         /// 「我的」页：我喜欢的歌曲展示条数（对齐 flutter 5 条）
         static let userLikedCount = 5

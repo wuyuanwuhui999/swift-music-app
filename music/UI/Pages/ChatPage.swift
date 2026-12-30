@@ -60,6 +60,10 @@ struct ChatPage: View {
     @State private var isDetailLoading = false
     /// 顶部更多菜单
     @State private var showMenu = false
+    /// 是否展示播放页（点音乐卡片的播放按钮时打开）
+    @State private var showPlayerPage = false
+
+    @ObservedObject private var playerState = PlayerState.shared
     /// 轻提示
     @State private var alertMessage: String?
 
@@ -103,6 +107,9 @@ struct ChatPage: View {
             }
         }
         .onAppear(perform: loadModels)
+        .fullScreenCover(isPresented: $showPlayerPage) {
+            MusicPlayerPage()
+        }
         .confirmationDialog("选择模型", isPresented: $showModelPicker, titleVisibility: .visible) {
             ForEach(Array(models.enumerated()), id: \.element.id) { index, model in
                 Button(model.modelName) { activeModelIndex = index }
@@ -132,22 +139,8 @@ struct ChatPage: View {
 
     /// 顶部标题栏（标题 + 模型切换）
     private var header: some View {
-        HStack(spacing: Dimens.middleMargin) {
-            Button(action: { dismiss() }) {
-                Image("icon_back")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: Dimens.smallIcon, height: Dimens.smallIcon)
-            }
-            .buttonStyle(.plain)
-
-            Text("AI 助手")
-                .font(.system(size: Dimens.middleFont))
-                .foregroundColor(Colors.blackColor)
-
-            Spacer(minLength: Dimens.middleMargin)
-
-            // 模型切换
+        ZStack {
+            // 中间：当前模型（点一下切换模型），箭头向下
             Button(action: { showModelPicker = true }) {
                 HStack(spacing: Dimens.smallMargin) {
                     Text(activeModelName)
@@ -155,7 +148,7 @@ struct ChatPage: View {
                         .foregroundColor(Colors.subColor)
                         .lineLimit(1)
 
-                    Image("icon_arrow")
+                    Image("icon_down")
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                         .frame(width: Dimens.smallIcon, height: Dimens.smallIcon)
@@ -163,14 +156,26 @@ struct ChatPage: View {
             }
             .buttonStyle(.plain)
 
-            // 更多菜单（会话记录 / 切换模型）
-            Button(action: { showMenu = true }) {
-                Image("icon_music_menu")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: Dimens.smallIcon, height: Dimens.smallIcon)
+            HStack(spacing: Dimens.middleMargin) {
+                Button(action: { dismiss() }) {
+                    Image("icon_back")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: Dimens.smallIcon, height: Dimens.smallIcon)
+                }
+                .buttonStyle(.plain)
+
+                Spacer(minLength: Dimens.middleMargin)
+
+                // 更多菜单（会话记录 / 切换模型）
+                Button(action: { showMenu = true }) {
+                    Image("icon_music_menu")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: Dimens.smallIcon, height: Dimens.smallIcon)
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
         .padding(Dimens.middleMargin)
         .background(Colors.whiteColor)
@@ -268,7 +273,7 @@ struct ChatPage: View {
                 .aspectRatio(contentMode: .fit)
                 .frame(width: Dimens.bigIcon, height: Dimens.bigIcon)
 
-            Text("我是你的音乐小助手，想聊点什么？")
+            Text("您好，我是智能音乐助手小吴同学，请问有什么可以帮助您")
                 .font(.system(size: Dimens.normalFont))
                 .foregroundColor(Colors.subColor)
                 .multilineTextAlignment(.center)
@@ -282,16 +287,49 @@ struct ChatPage: View {
         HStack(alignment: .top, spacing: 0) {
             if item.isUser { Spacer(minLength: Dimens.bigIcon) }
 
-            Text(item.text.isEmpty ? (item.isStreaming ? "正在思考..." : "") : item.text)
-                .font(.system(size: Dimens.normalFont))
-                .foregroundColor(item.isUser ? Colors.whiteColor : Colors.blackColor)
+            if item.isUser {
+                Text(item.text)
+                    .font(.system(size: Dimens.normalFont))
+                    .foregroundColor(Colors.whiteColor)
+                    .padding(Dimens.middleMargin)
+                    .background(Colors.primaryColor)
+                    .cornerRadius(Dimens.borderRadius)
+                    .textSelection(.enabled)
+            } else {
+                // AI 回复：正文按 markdown 渲染，<music> 标签渲染成音乐卡片
+                VStack(alignment: .leading, spacing: Dimens.smallMargin) {
+                    if item.isStreaming && item.text.isEmpty {
+                        Text("正在思考...")
+                            .font(.system(size: Dimens.normalFont))
+                            .foregroundColor(Colors.blackColor)
+                    } else {
+                        ForEach(ChatContentParser.parseChatContent(item.text, isCompleted: !item.isStreaming)) { segment in
+                            switch segment.type {
+                            case .music:
+                                ChatMusicCardView(musics: segment.musicList, onPlay: { playChatMusic($0, in: segment.musicList) })
+                            case .text:
+                                MarkdownTextView(text: segment.content)
+                            }
+                        }
+                    }
+                }
                 .padding(Dimens.middleMargin)
-                .background(item.isUser ? Colors.primaryColor : Colors.whiteColor)
+                .background(Colors.whiteColor)
                 .cornerRadius(Dimens.borderRadius)
-                .textSelection(.enabled)
+            }
 
             if !item.isUser { Spacer(minLength: Dimens.bigIcon) }
         }
+    }
+
+    /// 点 AI 回复里音乐卡片的播放按钮：把这些歌设为播放列表、播当前这首，并跳到播放页
+    private func playChatMusic(_ music: Music, in list: [Music]) {
+        if playerState.currentMusic?.id != music.id {
+            playerState.setMusicList(list)
+            playerState.setClassifyName(Constants.MusicConfig.chatClassifyName)
+            playerState.setMusic(music, autoPlay: true)
+        }
+        showPlayerPage = true
     }
 
     /// 底部输入条

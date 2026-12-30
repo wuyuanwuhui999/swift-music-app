@@ -270,7 +270,7 @@ MusicIndexPage（四 Tab 容器，对齐 uniapp MusicIndexPage.vue / flutter Mus
 | 收藏夹详情 | `FavoriteMusicPage` | 我的页收藏夹行「播放」 | 分页 + 点歌播放 + **长按从收藏夹移出** |
 | 个人信息 | `EditUserInfoPage` | 我的页用户卡片「编辑」 | 头像相册上传、昵称/邮箱/签名弹窗编辑、性别选择、修改密码、退出登录 |
 | 修改密码 | `UpdatePasswordPage` | 个人信息页 | 原密码 + 新密码 + 确认，两次不一致本地拦截 |
-| AI 助手 | `ChatPage` | 首页搜索栏 AI 图标 | `POST /service/agent/chat` 流式对话，用户/助手气泡，模型可切换；右上角更多 → 会话记录（左侧抽屉，`getChatSessionList` 分页），点某条调 `getChatHistoryDetail` 把该会话多轮对话铺到聊天框 |
+| AI 助手 | `ChatPage` | 首页搜索栏 AI 图标 | 标题栏居中显示模型名（向下箭头切换模型）；`POST /service/agent/chat` 流式对话；回复按 markdown 渲染（`MarkdownTextView`），`<music>` 里的歌曲列表渲染成音乐卡片（封面 + 歌手-歌名 + 播放按钮，点播放设为播放列表并进播放页）；右上角更多 → 会话记录（`getChatSessionList` 分页抽屉），点某条调 `getChatHistoryDetail` 铺到聊天框 |
 
 **接口补充（本页新增）**
 
