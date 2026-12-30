@@ -141,18 +141,17 @@ struct ChatPage: View {
     /// 顶部标题栏（标题 + 模型切换）
     private var header: some View {
         ZStack {
-            // 中间：当前模型（点一下切换模型），箭头向下
+            // 中间：当前接入模型（点模型名切换模型）
             Button(action: { showModelPicker = true }) {
-                HStack(spacing: Dimens.smallMargin) {
+                HStack(spacing: 0) {
+                    Text("当前接入模型：")
+                        .font(.system(size: Dimens.normalFont))
+                        .foregroundColor(Colors.blackColor)
+
                     Text(activeModelName)
                         .font(.system(size: Dimens.normalFont))
-                        .foregroundColor(Colors.subColor)
+                        .foregroundColor(Colors.blackColor)
                         .lineLimit(1)
-
-                    Image("icon_down")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: Dimens.smallIcon, height: Dimens.smallIcon)
                 }
             }
             .buttonStyle(.plain)
@@ -330,30 +329,30 @@ struct ChatPage: View {
     private var inputBar: some View {
         HStack(spacing: Dimens.middleMargin) {
             TextField("", text: $inputText, prompt: Text("输入你的问题")
-                .foregroundColor(Colors.grayColor))
+                .foregroundColor(Colors.subColor))
                 .font(.system(size: Dimens.normalFont))
                 .foregroundColor(Colors.blackColor)
                 .submitLabel(.send)
                 .onSubmit(send)
                 .padding(.horizontal, Dimens.middleMargin)
                 .frame(height: Dimens.smallBtnHeight)
-                .background(Colors.whiteColor)
+                .background(Colors.pageBackgroundColor)
                 .cornerRadius(Dimens.smallBtnHeight / 2)
 
             Button(action: send) {
                 Text("发送")
                     .font(.system(size: Dimens.normalFont))
-                    .foregroundColor(Colors.whiteColor)
+                    .foregroundColor(canSend && !isReceiving ? Colors.whiteColor : Colors.subColor)
                     .padding(.horizontal, Dimens.middleMargin)
                     .frame(height: Dimens.smallBtnHeight)
-                    .background(canSend ? Colors.primaryColor : Colors.grayColor)
+                    .background(canSend && !isReceiving ? Colors.primaryColor : Colors.grayColor)
                     .cornerRadius(Dimens.smallBtnHeight / 2)
             }
             .buttonStyle(.plain)
             .disabled(!canSend || isReceiving)
         }
         .padding(Dimens.middleMargin)
-        .background(Colors.pageBackgroundColor)
+        .background(Colors.whiteColor)
     }
 
     // MARK: - 计算属性
