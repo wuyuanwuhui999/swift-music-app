@@ -229,9 +229,11 @@ struct MusicUserPage: View {
 
             Button(action: { route = .profile }) {
                 Image("icon_edit")
+                    .renderingMode(.template)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(width: Dimens.middleIcon, height: Dimens.middleIcon)
+                    .foregroundColor(Colors.subColor)
             }
             .buttonStyle(.plain)
             .padding(.leading, -Dimens.smallIcon * 0.3)
