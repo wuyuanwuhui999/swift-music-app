@@ -90,18 +90,21 @@ struct VipPackageDialogView: View {
                     Image("icon_close")
                         .resizable()
                         .aspectRatio(contentMode: .fit)
-                        .frame(width: Dimens.middleIcon * 0.8, height: Dimens.middleIcon * 0.8)
+                        .frame(width: Dimens.smallIcon, height: Dimens.smallIcon)
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(Dimens.middleMargin)
+        .frame(maxWidth: .infinity)
+        .background(Colors.whiteColor)
     }
 
-    /// 套餐网格
+    /// 套餐网格（页面灰色背景）
     @ViewBuilder
     private var content: some View {
-        if isLoading && packages.isEmpty {
+        Group {
+            if isLoading && packages.isEmpty {
             VStack {
                 Spacer()
                 Text("加载中...")
@@ -133,6 +136,9 @@ struct VipPackageDialogView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Colors.pageBackgroundColor)
     }
 
     /// 单个套餐卡片：圆角描边（primary）+ 名称 / 价格 / 描述

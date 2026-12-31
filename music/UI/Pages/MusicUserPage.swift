@@ -223,7 +223,7 @@ struct MusicUserPage: View {
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(width: Dimens.middleIcon, height: Dimens.middleIcon)
-                    .foregroundColor(Colors.grayColor)
+                    .foregroundColor(Colors.subColor)
             }
             .buttonStyle(.plain)
 
