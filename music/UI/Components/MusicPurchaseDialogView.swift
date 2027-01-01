@@ -58,10 +58,10 @@ struct MusicPurchaseDialogView: View {
 
     // MARK: - 子视图
 
-    /// 标题栏：单曲购买 + 关闭
+    /// 标题栏：有待支付订单显示「您有待支付的订单」，否则「单曲购买」+ 关闭
     private var header: some View {
         ZStack {
-            Text("单曲购买")
+            Text(headerTitle)
                 .font(.system(size: Dimens.middleFont))
                 .foregroundColor(Colors.blackColor)
 
@@ -88,12 +88,8 @@ struct MusicPurchaseDialogView: View {
                 .font(.system(size: Dimens.normalFont))
                 .foregroundColor(Colors.subColor)
         } else if let pending = pendingOrder, pending.isValidPending {
-            // 有待支付订单：展示订单信息
+            // 有待支付订单：展示订单信息（标题已在标题栏）
             VStack(spacing: Dimens.middleMargin) {
-                Text("您有待支付的订单")
-                    .font(.system(size: Dimens.middleFont))
-                    .foregroundColor(Colors.blackColor)
-
                 orderInfo(
                     songName: pending.songName ?? music.songName,
                     price: pending.priceText,
@@ -184,6 +180,14 @@ struct MusicPurchaseDialogView: View {
     }
 
     // MARK: - 状态
+
+    /// 标题：有待支付订单 / 已下单时提示有待支付订单
+    private var headerTitle: String {
+        if pendingOrder?.isValidPending == true || createdOrder != nil {
+            return "您有待支付的订单"
+        }
+        return "单曲购买"
+    }
 
     private var buttonTitle: String {
         if createdOrder != nil { return "立即付款" }

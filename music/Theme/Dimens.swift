@@ -71,6 +71,8 @@ struct Dimens {
     static let circlePublishButton: CGFloat = 40
     /// 发布动态页文字输入区高度
     static let shareTextAreaHeight: CGFloat = 160
+    /// 单曲购买弹窗高度（比系统 medium 矮一些）
+    static let musicPurchaseDialogHeight: CGFloat = 380
     /// 会员小标签字号
     static let tagFont: CGFloat = 11
     /// 会员套餐卡片最小高度

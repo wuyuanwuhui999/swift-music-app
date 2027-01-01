@@ -125,7 +125,7 @@ struct MusicPlayerPage: View {
                     // 支付成功后重新拉详情：拿完整播放地址并播放完整歌曲
                     playerState.reloadCurrentMusicDetail()
                 }
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.height(Dimens.musicPurchaseDialogHeight)])
                 .presentationDragIndicator(.visible)
             }
         }
