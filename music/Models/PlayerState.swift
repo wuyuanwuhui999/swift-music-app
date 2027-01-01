@@ -350,6 +350,9 @@ final class PlayerState: ObservableObject {
             current.isPreview = detail.isPreview ?? current.isPreview
             current.categoryId = current.categoryId ?? detail.categoryId
             current.lyrics = detail.lyrics ?? current.lyrics
+            current.price = detail.price ?? current.price
+            current.isVip = detail.isVip ?? current.isVip
+            current.isPurchased = detail.isPurchased ?? current.isPurchased
             if let like = detail.isLike { current.isLike = like }
             currentMusic = current
             saveMusicToCache(current)
@@ -364,6 +367,30 @@ final class PlayerState: ObservableObject {
         // 真正播放时才上报播放记录（对齐 uniapp：isPlaying && insertMusicRecord）
         if autoPlay {
             recordPlay(music)
+        }
+    }
+
+    /// 重新拉当前歌曲详情并重播（单曲购买 / 开通会员后用：丢掉详情缓存，拿完整播放地址）
+    /// 业务上买完就能播完整版，进度尽量接着放
+    func reloadCurrentMusicDetail() {
+        guard let music = currentMusic else { return }
+        let resume = position
+        detailCache.removeValue(forKey: music.id)
+
+        HTTPClient.shared.getMusicDetail(musicId: music.id) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self = self, self.currentMusic?.id == music.id else { return }
+                switch result {
+                case .success(let detail):
+                    self.detailCache[music.id] = detail
+                    self.startPlay(music, detail: detail, autoPlay: true)
+                    if resume > 0 {
+                        self.engine.seek(to: resume)
+                    }
+                case .failure(let error):
+                    print("⚠️ 刷新歌曲详情失败: \(error.localizedDescription)")
+                }
+            }
         }
     }
 

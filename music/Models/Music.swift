@@ -40,11 +40,25 @@ struct Music: Codable, Identifiable, Equatable {
     var needVip: Int?              // 是否需要 VIP：1=需要
     var duration: Int?             // 歌曲总时长（秒，getMusicDetail 返回）
     var isPreview: Bool?           // 是否试听（true=当前用户听到的是试听片段）
+    var price: Double?             // 单曲价格（元，0 = 不单卖；getMusicDetail 返回）
+    var isVip: Bool?               // 当前用户是否有效会员（getMusicDetail 返回）
+    var isPurchased: Bool?         // 是否已购买该单曲（getMusicDetail 返回，永久有效）
     var categoryId: Int?           // 分类 id（只有「按分类取音乐列表」接口会返回，搜索/歌手列表没有）
 
     /// 歌手展示名（为空时兜底为「未知歌手」）
     var displayAuthorName: String {
         authorName.isEmpty ? "未知歌手" : authorName
+    }
+
+    /// 单曲价格展示（元，接口返回 price 才有值）
+    var priceText: String {
+        guard let price = price else { return "" }
+        return price == price.rounded() ? "\(Int(price))元" : String(format: "%.2f元", price)
+    }
+
+    /// 是否能播完整版：有效会员 或 已购买该单曲
+    var canPlayFull: Bool {
+        (isVip ?? false) || (isPurchased ?? false)
     }
 
     /// 专辑展示名（为空时兜底为「未知专辑」）
@@ -61,6 +75,7 @@ struct Music: Codable, Identifiable, Equatable {
         case localPlayUrl, sourceName, sourceUrl, createTime, updateTime, label, lyrics
         case isLike, isFavorite, times
         case localPreviewUrl, needVip, duration, isPreview, categoryId
+        case price, isVip, isPurchased
     }
 
     /// 自定义解码：后端部分数值字段（bigint 主键等）可能返回字符串，这里统一做兼容处理
@@ -78,6 +93,18 @@ struct Music: Codable, Identifiable, Equatable {
         times = c.flexibleInt(.times)
         needVip = c.flexibleInt(.needVip)
         categoryId = c.flexibleInt(.categoryId)
+        price = c.flexibleDouble(.price)
+        // isVip / isPurchased 后端可能返回 bool 或 1/0
+        if let flag = try? c.decodeIfPresent(Bool.self, forKey: .isVip) {
+            isVip = flag
+        } else {
+            isVip = c.flexibleInt(.isVip).map { $0 == 1 }
+        }
+        if let flag = try? c.decodeIfPresent(Bool.self, forKey: .isPurchased) {
+            isPurchased = flag
+        } else {
+            isPurchased = c.flexibleInt(.isPurchased).map { $0 == 1 }
+        }
         duration = c.flexibleInt(.duration)
         localPreviewUrl = c.flexibleString(.localPreviewUrl)
         // isPreview 后端可能返回 true/false/null，也可能返回 1/0

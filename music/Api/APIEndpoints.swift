@@ -80,6 +80,9 @@ enum APIEndpoint {
     case getVipPackageList
     case createVipOrder
     case payVipOrder
+    case getPendingMusicOrder
+    case createMusicOrder
+    case payMusicOrder
     case getFavoriteAuthor
     case getMusicAuthorCategory
     case insertFavoriteAuthor(Int)
@@ -232,6 +235,12 @@ enum APIEndpoint {
             return Constants.API.createVipOrder
         case .payVipOrder:
             return Constants.API.payVipOrder
+        case .getPendingMusicOrder:
+            return Constants.API.getPendingMusicOrder
+        case .createMusicOrder:
+            return Constants.API.createMusicOrder
+        case .payMusicOrder:
+            return Constants.API.payMusicOrder
         case .getFavoriteAuthor:
             return Constants.API.getFavoriteAuthor
         case .getMusicAuthorCategory:
@@ -262,9 +271,9 @@ enum APIEndpoint {
     
     var method: String {
         switch self {
-        case .login, .register, .sendEmailVertifyCode, .loginByEmail, .logout, .createDir, .uploadDoc, .updateAvater, .vertifyUser, .resetPassword, .addTenantUser,.addCompanyUser,.insertPrompt,.addModel,.insertMusicLike,.saveLike,.insertComment,.insertCircle,.insertFavoriteDirectory,.insertFavoriteAuthor,.insertMusicFavorite,.insertMusicRecord,.createVipOrder,.payVipOrder,.updateMusicRecordPlayDuration:
+        case .login, .register, .sendEmailVertifyCode, .loginByEmail, .logout, .createDir, .uploadDoc, .updateAvater, .vertifyUser, .resetPassword, .addTenantUser,.addCompanyUser,.insertPrompt,.addModel,.insertMusicLike,.saveLike,.insertComment,.insertCircle,.insertFavoriteDirectory,.insertFavoriteAuthor,.insertMusicFavorite,.insertMusicRecord,.createVipOrder,.payVipOrder,.createMusicOrder,.payMusicOrder,.updateMusicRecordPlayDuration:
             return "POST"
-        case .getUserData, .getCompanyList, .getTenantList, .getModelList, .getDirectoryList, .getDocListByDirId, .getPublicDocList, .getChatSessionList, .getChatHistoryDetail, .getPrompt, .getTenantUserList, .getCompanyUsers, .searchCompanyUsers,.searchTenantUsers,.getDepartments,.getPositions,.getPromptList,.getKeywordMusic,.getMusicDetail,.getRecommendMusic,.getUserVipInfo,.getVipPackageList,.getMusicCategory,.getMusicListByCategoryId,.getMusicAuthorListByCategoryId,.searchMusic,.getMusicListByAuthorId,.getCircleListByType,.getMusicLike,.getMusicRecord,.getFavoriteAuthor,.getMusicAuthorCategory,.getFavoriteDirectory,.getCommentCount,.getTopCommentList,.getMusicListByFavoriteId,.isMusicFavorite:
+        case .getUserData, .getCompanyList, .getTenantList, .getModelList, .getDirectoryList, .getDocListByDirId, .getPublicDocList, .getChatSessionList, .getChatHistoryDetail, .getPrompt, .getTenantUserList, .getCompanyUsers, .searchCompanyUsers,.searchTenantUsers,.getDepartments,.getPositions,.getPromptList,.getKeywordMusic,.getMusicDetail,.getRecommendMusic,.getUserVipInfo,.getVipPackageList,.getPendingMusicOrder,.getMusicCategory,.getMusicListByCategoryId,.getMusicAuthorListByCategoryId,.searchMusic,.getMusicListByAuthorId,.getCircleListByType,.getMusicLike,.getMusicRecord,.getFavoriteAuthor,.getMusicAuthorCategory,.getFavoriteDirectory,.getCommentCount,.getTopCommentList,.getMusicListByFavoriteId,.isMusicFavorite:
             return "GET"
         case .deleteDoc,.deletePrompt,.deleteModel,.deleteMusicLike,.deleteLike,.deleteFavoriteAuthor,.deleteFavoriteDirectory:
             return "DELETE"

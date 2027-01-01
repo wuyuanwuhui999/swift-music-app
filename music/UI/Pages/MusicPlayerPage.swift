@@ -46,6 +46,8 @@ struct MusicPlayerPage: View {
     @State private var alertMessage: String?
     /// 评论弹窗
     @State private var showCommentDialog = false
+    /// 是否展示单曲购买弹窗
+    @State private var showPurchaseDialog = false
     /// 收藏夹弹窗
     @State private var showFavoriteDialog = false
     /// 当前歌曲是否在某个收藏夹里（星标状态）
@@ -116,6 +118,16 @@ struct MusicPlayerPage: View {
             CommentDialogView(relationId: music?.id ?? 0, type: Constants.CircleConfig.musicType)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showPurchaseDialog) {
+            if let music = music {
+                MusicPurchaseDialogView(music: music) {
+                    // 支付成功后重新拉详情：拿完整播放地址并播放完整歌曲
+                    playerState.reloadCurrentMusicDetail()
+                }
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+            }
         }
         .sheet(isPresented: $showFavoriteDialog) {
             FavoriteDirectoryDialogView(musicId: music?.id ?? 0) { favorite in
@@ -190,7 +202,17 @@ struct MusicPlayerPage: View {
         .padding(.top, Dimens.middleMargin)
     }
 
-    /// 操作栏：收藏（喜欢）/ 分享 / 评论 / 收藏夹
+    /// 是否需要展示会员/单曲购买图标（needVip=1 才显示，免费歌不显示）
+    private var showVipIcon: Bool {
+        (music?.needVip ?? 0) == 1
+    }
+
+    /// 是否已拥有完整播放权限（有效会员 或 已购买该单曲）
+    private var canPlayFull: Bool {
+        (music?.isVip ?? false) || (music?.isPurchased ?? false)
+    }
+
+    /// 操作栏：收藏（喜欢）/ 分享 / 评论 / 收藏夹 / 会员歌曲图标
     private var operateRow: some View {
         HStack {
             // 收藏（喜欢）
@@ -234,6 +256,21 @@ struct MusicPlayerPage: View {
                     .frame(width: Dimens.middleIcon, height: Dimens.middleIcon)
             }
             .buttonStyle(.plain)
+
+            // 会员歌曲标记（needVip=1 才显示）：已开通/已购买显示 icon_vip_active 且不可点，
+            // 否则显示 icon_vip，点击走单曲购买流程
+            if showVipIcon {
+                Spacer()
+
+                Button(action: { if !canPlayFull { showPurchaseDialog = true } }) {
+                    Image(canPlayFull ? "icon_vip_active" : "icon_vip")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: Dimens.middleIcon, height: Dimens.middleIcon)
+                }
+                .buttonStyle(.plain)
+                .disabled(canPlayFull)
+            }
         }
         .padding(.horizontal, Dimens.middleMargin * 2)
     }

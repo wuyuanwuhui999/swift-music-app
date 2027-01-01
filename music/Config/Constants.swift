@@ -184,6 +184,12 @@ struct Constants {
         static let getVipPackageList = "/service/pay/getVipPackageList"
         static let createVipOrder = "/service/pay/createVipOrder"
         static let payVipOrder = "/service/pay/payVipOrder"
+        /// 查询某首歌的待支付单曲订单
+        static let getPendingMusicOrder = "/service/pay/getPendingMusicOrder"
+        /// 创建单曲订单（待支付）
+        static let createMusicOrder = "/service/pay/createMusicOrder"
+        /// 支付单曲订单（mock 支付）
+        static let payMusicOrder = "/service/pay/payMusicOrder"
         static let getFavoriteAuthor = "/service/music/getFavoriteAuthor"
         static let deleteFavoriteAuthor = "/service/music/deleteFavoriteAuthor/{authorId}"
         static let getFavoriteDirectory = "/service/music/getFavoriteDirectory"

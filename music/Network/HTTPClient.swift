@@ -1654,6 +1654,67 @@ extension HTTPClient {
     }
 
     /// 查询当前用户的会员情况（最近一次）
+    /// 查询某首歌的待支付单曲订单
+    /// 接口：GET /service/pay/getPendingMusicOrder?musicId=（文档 docs/api/pay.md）
+    /// - Note: 有待支付订单时 `createMusicOrder` 会被拦截，点购买先调这个
+    func getPendingMusicOrder(
+        musicId: Int,
+        completion: @escaping (Result<PendingMusicOrder, NetworkError>) -> Void
+    ) {
+        request(endpoint: .getPendingMusicOrder, parameters: ["musicId": musicId]) { (result: Result<BaseResponse<PendingMusicOrder>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.isSuccess, let order = response.data {
+                    completion(.success(order))
+                } else {
+                    completion(.failure(.custom(message: response.msg ?? "查询待支付订单失败")))
+                }
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
+    /// 创建单曲订单（待支付）
+    /// 接口：POST /service/pay/createMusicOrder?musicId=
+    func createMusicOrder(
+        musicId: Int,
+        completion: @escaping (Result<MusicOrder, NetworkError>) -> Void
+    ) {
+        request(endpoint: .createMusicOrder, query: ["musicId": musicId]) { (result: Result<BaseResponse<MusicOrder>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.isSuccess, let order = response.data {
+                    completion(.success(order))
+                } else {
+                    completion(.failure(.custom(message: response.msg ?? "创建订单失败")))
+                }
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
+    /// 支付单曲订单（mock 支付），支付成功后写入已购权益（永久有效）
+    /// 接口：POST /service/pay/payMusicOrder?orderNo=
+    func payMusicOrder(
+        orderNo: String,
+        completion: @escaping (Result<MusicOrder, NetworkError>) -> Void
+    ) {
+        request(endpoint: .payMusicOrder, query: ["orderNo": orderNo]) { (result: Result<BaseResponse<MusicOrder>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.isSuccess, let order = response.data {
+                    completion(.success(order))
+                } else {
+                    completion(.failure(.custom(message: response.msg ?? "支付失败")))
+                }
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
     /// 接口：GET /service/pay/getUserVipInfo
     /// - Note: 没有会员记录时后端 `data` 为 null，这里返回 `.success(nil)`，不当作错误。
     func getUserVipInfo(completion: @escaping (Result<MusicUserVipInfo?, NetworkError>) -> Void) {

@@ -266,6 +266,7 @@ MusicIndexPage（四 Tab 容器，对齐 uniapp MusicIndexPage.vue / flutter Mus
 | 播放记录 | `RecordMusicPage` | 我的页「最近播放 > 更多」 | 分页 + 「听过N次」（后端无删除接口，故不提供删除） |
 | 会员购买 | `VipPackageDialogView`（组件） | 我的页购物车图标 | 弹窗拉 `getVipPackageList`，三列网格展示套餐（圆角 primary 描边 + 名称 / 价格 / 描述），底部「购买」→ `createVipOrder` → 确认支付浮层（套餐名 + 价格）→ `payVipOrder`（mock 支付）→ 成功后刷新会员信息 |
 | 会员标签 | `MusicUserPage` 用户卡片 | 进页面 / 下拉刷新 | 调 `getUserVipInfo`：未开会员不显示 VIP 标签；已过期显示灰色「VIP」+「已过期N天」；有效会员显示主题色「VIP」+「剩余N天」；永久会员显示「VIP」+「永久会员」；标签都在昵称右侧一行，编辑图标左边另有橙色购物车图标（购买入口，暂无点击行为） |
+| 单曲购买 | `MusicPurchaseDialogView`（组件） | 播放页操作栏最后的 `icon_vip` 图标（仅 `needVip=1` 显示） | `needVip=1 且 (isVip 或 isPurchased)` 显示 `icon_vip_active` 且不可点；否则显示 `icon_vip`，点击先 `getPendingMusicOrder`：有待支付订单 → 弹窗展示订单信息 + 「支付」；没有 → 弹窗展示「购买该歌曲 + 价格 + 歌曲名」，点「确定」调 `createMusicOrder`，成功后按钮变「立即付款」，点它调 `payMusicOrder`（mock）→ 成功后重拉 `getMusicDetail` 拿完整播放地址并重播（`PlayerState.reloadCurrentMusicDetail`），图标变 `icon_vip_active` |
 | 我关注的歌手 | `FavoriteAuthorListPage` | 我的页「我关注的歌手 > 更多」 | 分页 + 点进歌手歌曲页 + 长按/点心取消关注 |
 | 收藏夹详情 | `FavoriteMusicPage` | 我的页收藏夹行「播放」 | 分页 + 点歌播放 + **长按从收藏夹移出** |
 | 个人信息 | `EditUserInfoPage` | 我的页用户卡片「编辑」 | 头像相册上传、昵称/邮箱/签名弹窗编辑、性别选择、修改密码、退出登录 |
