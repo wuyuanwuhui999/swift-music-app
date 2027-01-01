@@ -334,9 +334,10 @@ struct EditUserInfoPage: View {
 
     /// 退出登录
     private func logout() {
-        PlayerState.shared.pause()
+        // 清空播放列表和当前播放的歌曲（停播 + 清本地缓存）
+        PlayerState.shared.clear()
+        // 清登录态（token / 用户信息），根视图 WelcomePage 会关掉首页并跳登录页
         appState.clearUserData()
-        dismiss()
     }
 }
 

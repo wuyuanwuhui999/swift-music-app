@@ -168,6 +168,24 @@ final class PlayerState: ObservableObject {
         engine.pause()
     }
 
+    /// 退出登录：停止播放并清空播放列表 / 当前歌曲（含本地缓存，下次进 App 不再恢复）
+    func clear() {
+        engine.stop()
+        currentMusic = nil
+        musicList = []
+        classifyName = ""
+        position = 0
+        duration = 0
+        isPlaying = false
+        isPreview = false
+        skipCount = 0
+        detailCache.removeAll()
+        currentRecordId = nil
+        recordMusicId = nil
+        saveMusicToCache(nil)
+        saveListToCache([])
+    }
+
     /// 播放 / 暂停切换
     func togglePlay() {
         isPlaying ? pause() : play()

@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct WelcomePage: View {
+    @ObservedObject private var appState = AppState.shared
+
     @State private var isCheckingLogin = true
     @State private var showLoginPage = false
     @State private var navigateToHomePage = false
@@ -35,6 +37,15 @@ struct WelcomePage: View {
         }
         .onAppear {
             checkLoginStatus()
+        }
+        .onChange(of: appState.isLoggedIn) { _, isLoggedIn in
+            // 退出登录后（token 已清）：关掉首页，回到登录页
+            guard !isLoggedIn else { return }
+            guard navigateToHomePage else { return }
+            navigateToHomePage = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                showLoginPage = true
+            }
         }
         .fullScreenCover(isPresented: $showLoginPage) {
             LoginPage()
