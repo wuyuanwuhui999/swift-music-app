@@ -164,8 +164,6 @@ struct MusicPurchaseDialogView: View {
         }
         .padding(Dimens.middleMargin)
         .frame(maxWidth: .infinity)
-        .background(Colors.whiteColor)
-        .cornerRadius(Dimens.borderRadius)
     }
 
     /// 底部按钮：确定 / 立即付款 / 支付
