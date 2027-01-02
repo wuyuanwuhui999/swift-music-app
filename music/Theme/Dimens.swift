@@ -76,7 +76,7 @@ struct Dimens {
     /// 开通会员（会员套餐）弹窗高度（比系统 medium 矮一些）
     static let vipPackageDialogHeight: CGFloat = 300
     /// 待支付会员订单弹窗高度（内容 + 两个按钮）
-    static let vipPendingOrderDialogHeight: CGFloat = 420
+    static let vipPendingOrderDialogHeight: CGFloat = 360
     /// 会员小标签字号
     static let tagFont: CGFloat = 11
     /// 会员套餐卡片最小高度
