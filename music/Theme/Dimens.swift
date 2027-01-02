@@ -73,6 +73,8 @@ struct Dimens {
     static let shareTextAreaHeight: CGFloat = 160
     /// 单曲购买弹窗高度（比系统 medium 矮一些）
     static let musicPurchaseDialogHeight: CGFloat = 380
+    /// 开通会员（会员套餐）弹窗高度（比系统 medium 矮一些）
+    static let vipPackageDialogHeight: CGFloat = 330
     /// 会员小标签字号
     static let tagFont: CGFloat = 11
     /// 会员套餐卡片最小高度

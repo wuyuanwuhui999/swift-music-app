@@ -132,7 +132,7 @@ struct MusicUserPage: View {
                 loadVipInfo()
                 alertMessage = "支付成功，会员已开通"
             })
-            .presentationDetents([.medium, .large])
+            .presentationDetents([.height(Dimens.vipPackageDialogHeight)])
             .presentationDragIndicator(.visible)
         }
         .fullScreenCover(item: $route) { route in
