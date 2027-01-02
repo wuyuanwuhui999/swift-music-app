@@ -147,7 +147,7 @@ struct VipPendingOrderDialogView: View {
                     .foregroundColor(Colors.subColor)
                     .frame(maxWidth: .infinity)
                     .frame(height: Dimens.smallBtnHeight)
-                    .background(Colors.pageBackgroundColor)
+                    .background(Colors.whiteColor)
                     .cornerRadius(Dimens.smallBtnHeight / 2)
                     .overlay(
                         RoundedRectangle(cornerRadius: Dimens.smallBtnHeight / 2)
@@ -158,7 +158,7 @@ struct VipPendingOrderDialogView: View {
             .disabled(isWorking)
         }
         .padding(Dimens.middleMargin)
-        .background(Colors.pageBackgroundColor)
+        .background(Colors.whiteColor)
     }
 
     /// 二次确认浮层
