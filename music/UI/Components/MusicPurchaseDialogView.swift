@@ -92,6 +92,7 @@ struct MusicPurchaseDialogView: View {
             VStack(spacing: Dimens.middleMargin) {
                 orderInfo(
                     songName: pending.songName ?? music.songName,
+                    authorName: pending.authorName ?? music.authorName,
                     price: pending.priceText,
                     orderNo: pending.orderNo ?? "",
                     createTime: pending.createTime ?? ""
@@ -107,6 +108,7 @@ struct MusicPurchaseDialogView: View {
 
                 orderInfo(
                     songName: created.songName ?? music.songName,
+                    authorName: created.authorName ?? music.authorName,
                     price: created.priceText,
                     orderNo: created.orderNo ?? "",
                     createTime: ""
@@ -124,8 +126,13 @@ struct MusicPurchaseDialogView: View {
                     .font(.system(size: Dimens.bigFont, weight: .bold))
                     .foregroundColor(Colors.primaryColor)
 
-                Text("《\(music.songName)》")
+                Text(music.songName)
                     .font(.system(size: Dimens.normalFont))
+                    .foregroundColor(Colors.subColor)
+                    .multilineTextAlignment(.center)
+
+                Text(music.displayAuthorName)
+                    .font(.system(size: Dimens.tagFont))
                     .foregroundColor(Colors.subColor)
                     .multilineTextAlignment(.center)
             }
@@ -133,14 +140,19 @@ struct MusicPurchaseDialogView: View {
         }
     }
 
-    /// 订单信息（歌曲名 / 价格 / 订单号 / 下单时间）
-    private func orderInfo(songName: String, price: String, orderNo: String, createTime: String) -> some View {
+    /// 订单信息（歌曲名 / 歌手 / 价格 / 订单号 / 下单时间）
+    private func orderInfo(songName: String, authorName: String, price: String, orderNo: String, createTime: String) -> some View {
         VStack(spacing: Dimens.smallMargin) {
-            Text("《\(songName)》")
+            Text(songName)
                 .font(.system(size: Dimens.normalFont))
                 .foregroundColor(Colors.blackColor)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
+
+            Text(authorName)
+                .font(.system(size: Dimens.tagFont))
+                .foregroundColor(Colors.subColor)
+                .lineLimit(1)
 
             Text(price)
                 .font(.system(size: Dimens.middleFont, weight: .bold))
