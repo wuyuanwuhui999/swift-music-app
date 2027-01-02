@@ -80,7 +80,7 @@ struct VipPackageDialogView: View {
     /// 标题栏：开通会员 + 关闭
     private var header: some View {
         ZStack {
-            Text("开通会员")
+            Text("购买会员")
                 .font(.system(size: Dimens.middleFont))
                 .foregroundColor(Colors.blackColor)
 
