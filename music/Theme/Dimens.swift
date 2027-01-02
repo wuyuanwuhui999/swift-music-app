@@ -74,7 +74,7 @@ struct Dimens {
     /// 单曲购买弹窗高度（比系统 medium 矮一些）
     static let musicPurchaseDialogHeight: CGFloat = 380
     /// 开通会员（会员套餐）弹窗高度（比系统 medium 矮一些）
-    static let vipPackageDialogHeight: CGFloat = 300
+    static let vipPackageDialogHeight: CGFloat = 360
     /// 待支付会员订单弹窗高度（内容 + 两个按钮）
     static let vipPendingOrderDialogHeight: CGFloat = 360
     /// 会员小标签字号

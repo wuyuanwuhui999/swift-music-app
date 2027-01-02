@@ -193,6 +193,7 @@ struct VipPackageDialogView: View {
         .buttonStyle(.plain)
         .disabled(!canBuy)
         .padding(Dimens.middleMargin)
+        .background(Colors.whiteColor)
     }
 
     /// 能否下单
