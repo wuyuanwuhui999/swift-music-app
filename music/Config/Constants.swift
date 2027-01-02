@@ -184,6 +184,10 @@ struct Constants {
         static let getVipPackageList = "/service/pay/getVipPackageList"
         static let createVipOrder = "/service/pay/createVipOrder"
         static let payVipOrder = "/service/pay/payVipOrder"
+        /// 查询当前用户的待支付会员订单
+        static let getPendingVipOrder = "/service/pay/getPendingVipOrder"
+        /// 取消待支付的会员订单
+        static let cancelVipOrder = "/service/pay/cancelVipOrder"
         /// 查询某首歌的待支付单曲订单
         static let getPendingMusicOrder = "/service/pay/getPendingMusicOrder"
         /// 创建单曲订单（待支付）

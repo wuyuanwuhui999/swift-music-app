@@ -86,6 +86,8 @@ struct MusicUserPage: View {
     @State private var vipInfo: MusicUserVipInfo?
     /// 是否展示会员套餐弹窗
     @State private var showPackageDialog = false
+    /// 待支付的会员订单（非 nil 时展示「您有待支付的订单」弹窗）
+    @State private var pendingVipOrder: PendingVipOrder?
 
     // 折叠状态
     @State private var isDirectoryFolded = false
@@ -125,6 +127,26 @@ struct MusicUserPage: View {
             if likedTotal == 0 && records.isEmpty && favoriteAuthors.isEmpty {
                 loadAllInBackground()
             }
+        }
+        .sheet(item: $pendingVipOrder) { order in
+            VipPendingOrderDialogView(
+                pending: order,
+                onPaid: {
+                    // 支付成功：刷新会员信息（等弹窗收起再提示）
+                    loadVipInfo()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                        alertMessage = "支付成功，会员已开通"
+                    }
+                },
+                onCancelled: {
+                    // 取消支付成功：去加载套餐内容
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                        showPackageDialog = true
+                    }
+                }
+            )
+            .presentationDetents([.height(Dimens.vipPendingOrderDialogHeight)])
+            .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showPackageDialog) {
             VipPackageDialogView(onPurchased: {
@@ -217,8 +239,8 @@ struct MusicUserPage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            // 购买入口（购物车图标，SF Symbols 自带）：点开会员套餐弹窗
-            Button(action: { showPackageDialog = true }) {
+            // 购买入口（购物车图标，SF Symbols 自带）：先查有没有待支付的会员订单，有就弹待支付弹窗，没有就弹套餐列表
+            Button(action: openVipEntry) {
                 Image(systemName: "cart")
                     .resizable()
                     .aspectRatio(contentMode: .fit)
@@ -530,6 +552,25 @@ struct MusicUserPage: View {
         loadFavoriteAuthors()
         loadRecords()
         loadDirectories()
+    }
+
+    /// 点购物车：先查有没有待支付的会员订单，有就弹待支付弹窗，没有就弹套餐列表
+    private func openVipEntry() {
+        HTTPClient.shared.getPendingVipOrder { result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let order):
+                    if order.isValidPending {
+                        pendingVipOrder = order
+                    } else {
+                        showPackageDialog = true
+                    }
+                case .failure:
+                    // 查不到（接口异常）也允许直接去选套餐
+                    showPackageDialog = true
+                }
+            }
+        }
     }
 
     /// 拉取会员信息

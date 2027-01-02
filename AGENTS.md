@@ -283,6 +283,8 @@ showPlayerPage = true
 - **单曲购买**（pay 模块）：播放页 `operateRow` 末尾按 `needVip` 显示 `icon_vip` / `icon_vip_active`，
   点击 → `MusicPurchaseDialogView`（`getPendingMusicOrder` → `createMusicOrder` → `payMusicOrder`）
   → 成功后 `PlayerState.reloadCurrentMusicDetail()` 重拉详情播完整版；已会员/已购时图标不可点
+- **会员待支付订单**：`MusicUserPage` 点购物车先 `getPendingVipOrder`，有待支付订单弹 `VipPendingOrderDialogView`
+  （支付 → `payVipOrder`；取消支付 → `cancelVipOrder` 后打开套餐列表），没有才弹 `VipPackageDialogView`
 - **会员购买入口只是展示**：`MusicUserPage` 的 VIP 标签按 `getUserVipInfo` 的 `expireTime` 区分
   「未开通（无 VIP 标签）/ 已过期（灰色 VIP + 已过期N天）/ 有效（主题色 VIP + 剩余N天）/ 永久会员」，
   购物车图标（SF Symbols `cart`）是购买入口，点开 `VipPackageDialogView`：

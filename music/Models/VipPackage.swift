@@ -110,3 +110,65 @@ struct VipOrder: Codable {
         return String(format: "%.2f元", price)
     }
 }
+
+
+/// 待支付的会员订单（`GET /service/pay/getPendingVipOrder` 返回）
+struct PendingVipOrder: Codable, Identifiable {
+    /// 是否有待支付的会员订单
+    var hasPendingOrder: Bool?
+    var orderNo: String?
+    var payStatus: Int?
+    var payType: String?
+    var payTime: String?
+    var price: Double?
+    var packageId: Int?
+    var packageName: String?
+    var durationDays: Int?
+    var vipStartTime: String?
+    var vipExpireTime: String?
+    var createTime: String?
+
+    /// Identifiable（sheet(item:) 用），订单号为空时兜底成一个随机 id
+    var id: String { orderNo ?? "pending-vip-order" }
+
+    init() {}
+
+    private enum CodingKeys: String, CodingKey {
+        case hasPendingOrder, orderNo, payStatus, payType, payTime, price, packageId
+        case packageName, durationDays, vipStartTime, vipExpireTime, createTime
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        if let flag = try? c.decodeIfPresent(Bool.self, forKey: .hasPendingOrder) {
+            hasPendingOrder = flag
+        } else {
+            hasPendingOrder = c.flexibleInt(.hasPendingOrder).map { $0 == 1 }
+        }
+        orderNo = c.flexibleString(.orderNo)
+        payStatus = c.flexibleInt(.payStatus)
+        payType = c.flexibleString(.payType)
+        payTime = c.flexibleString(.payTime)
+        price = c.flexibleDouble(.price)
+        packageId = c.flexibleInt(.packageId)
+        packageName = c.flexibleString(.packageName)
+        durationDays = c.flexibleInt(.durationDays)
+        vipStartTime = c.flexibleString(.vipStartTime)
+        vipExpireTime = c.flexibleString(.vipExpireTime)
+        createTime = c.flexibleString(.createTime)
+    }
+
+    /// 是否真的有待支付订单（hasPendingOrder=true 且订单号非空）
+    var isValidPending: Bool {
+        (hasPendingOrder ?? false) && !(orderNo ?? "").isEmpty
+    }
+
+    /// 价格展示文案
+    var priceText: String {
+        guard let price = price else { return "--" }
+        if price == Double(Int(price)) {
+            return "\(Int(price))元"
+        }
+        return String(format: "%.2f元", price)
+    }
+}

@@ -1715,6 +1715,45 @@ extension HTTPClient {
         }
     }
 
+    /// 查询当前用户的待支付会员订单
+    /// 接口：GET /service/pay/getPendingVipOrder（文档 docs/api/pay.md）
+    func getPendingVipOrder(
+        completion: @escaping (Result<PendingVipOrder, NetworkError>) -> Void
+    ) {
+        request(endpoint: .getPendingVipOrder) { (result: Result<BaseResponse<PendingVipOrder>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.isSuccess, let order = response.data {
+                    completion(.success(order))
+                } else {
+                    completion(.failure(.custom(message: response.msg ?? "查询待支付订单失败")))
+                }
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
+    /// 取消待支付的会员订单（待支付 → 已取消）
+    /// 接口：POST /service/pay/cancelVipOrder?orderNo=
+    func cancelVipOrder(
+        orderNo: String,
+        completion: @escaping (Result<VipOrder, NetworkError>) -> Void
+    ) {
+        request(endpoint: .cancelVipOrder, query: ["orderNo": orderNo]) { (result: Result<BaseResponse<VipOrder>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.isSuccess, let order = response.data {
+                    completion(.success(order))
+                } else {
+                    completion(.failure(.custom(message: response.msg ?? "取消订单失败")))
+                }
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
     /// 接口：GET /service/pay/getUserVipInfo
     /// - Note: 没有会员记录时后端 `data` 为 null，这里返回 `.success(nil)`，不当作错误。
     func getUserVipInfo(completion: @escaping (Result<MusicUserVipInfo?, NetworkError>) -> Void) {
