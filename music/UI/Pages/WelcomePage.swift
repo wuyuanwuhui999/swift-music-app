@@ -16,23 +16,21 @@ struct WelcomePage: View {
     
     var body: some View {
         ZStack {
-            Colors.pageBackgroundColor
+            // 页面背景白色（欢迎图 icon_welcome 自带白底）
+            Colors.whiteColor
                 .ignoresSafeArea()
-            
-            VStack {
-                Spacer()
-                
-                // 中间显示logo
-                AppLogo.large()
-                
-                // 正在校验登录态时显示加载指示（isCheckingLogin 之前是死状态，现消费之）
-                if isCheckingLogin {
-                    ProgressView()
-                        .padding(.top, Dimens.middleMargin)
-                        .tint(Colors.primaryColor)
-                }
-                
-                Spacer()
+
+            // 欢迎图：居中显示
+            Image("icon_welcome")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ignoresSafeArea()
+
+            // 正在校验登录态时显示加载指示
+            if isCheckingLogin {
+                ProgressView()
+                    .tint(Colors.primaryColor)
             }
         }
         .onAppear {
