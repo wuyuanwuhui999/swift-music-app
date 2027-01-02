@@ -341,10 +341,16 @@ struct MusicCirclePage: View {
                 DispatchQueue.main.async {
                     switch result {
                     case .success(let like):
-                        // 服务端返回真实记录时替换掉临时记录
+                        // 服务端返回真实记录时替换掉临时记录；
+                        // 注意：saveLike 返回的 username 是 null（列表接口才带昵称），
+                        // 这里要用本地昵称兜底，否则点赞人的名字会消失
                         if let like = like,
                            let i = circles[index].circleLikes?.firstIndex(where: { $0.userId == uid }) {
-                            circles[index].circleLikes?[i] = like
+                            var merged = like
+                            if (merged.username ?? "").isEmpty {
+                                merged.username = optimistic.username ?? appState.userData?.username
+                            }
+                            circles[index].circleLikes?[i] = merged
                         }
                     case .failure(let error):
                         if isServerRejection(error) {

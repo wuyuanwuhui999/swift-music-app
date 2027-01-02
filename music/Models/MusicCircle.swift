@@ -196,9 +196,9 @@ struct MusicCircle: Codable, Equatable, Identifiable {
         self.circleComments = circleComments
     }
 
-    /// 点赞用户昵称拼成的文案（uniapp 用「、」连接）
+    /// 点赞用户昵称拼成的文案（uniapp 用「、」连接；空昵称不参与拼接）
     var likeUserNames: String {
-        (circleLikes ?? []).compactMap { $0.username }.joined(separator: "、")
+        (circleLikes ?? []).compactMap { $0.username }.filter { !$0.isEmpty }.joined(separator: "、")
     }
 
     /// 是否分享的是歌曲（有封面或有歌名）
