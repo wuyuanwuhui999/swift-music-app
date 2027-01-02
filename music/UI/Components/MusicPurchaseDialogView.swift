@@ -127,12 +127,12 @@ struct MusicPurchaseDialogView: View {
                     .foregroundColor(Colors.primaryColor)
 
                 Text(music.songName)
-                    .font(.system(size: Dimens.normalFont))
+                    .font(.system(size: Dimens.middleFont))
                     .foregroundColor(Colors.subColor)
                     .multilineTextAlignment(.center)
 
                 Text(music.displayAuthorName)
-                    .font(.system(size: Dimens.tagFont))
+                    .font(.system(size: Dimens.middleFont))
                     .foregroundColor(Colors.subColor)
                     .multilineTextAlignment(.center)
             }
@@ -144,29 +144,30 @@ struct MusicPurchaseDialogView: View {
     private func orderInfo(songName: String, authorName: String, price: String, orderNo: String, createTime: String) -> some View {
         VStack(spacing: Dimens.smallMargin) {
             Text(songName)
-                .font(.system(size: Dimens.normalFont))
+                .font(.system(size: Dimens.middleFont))
                 .foregroundColor(Colors.blackColor)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
 
             Text(authorName)
-                .font(.system(size: Dimens.tagFont))
+                .font(.system(size: Dimens.middleFont))
                 .foregroundColor(Colors.subColor)
                 .lineLimit(1)
 
             Text(price)
-                .font(.system(size: Dimens.middleFont, weight: .bold))
+                .font(.system(size: Dimens.bigFont, weight: .bold))
                 .foregroundColor(Colors.primaryColor)
 
             if !orderNo.isEmpty {
                 Text("订单号：\(orderNo)")
-                    .font(.system(size: Dimens.tagFont))
+                    .font(.system(size: Dimens.normalFont))
                     .foregroundColor(Colors.subColor)
             }
 
             if !createTime.isEmpty {
-                Text("下单时间：\(createTime)")
-                    .font(.system(size: Dimens.tagFont))
+                // 后端返回 2027-01-01T22:17:52，展示时把 T 换成空格
+                Text("下单时间：\(createTime.replacingOccurrences(of: "T", with: " "))")
+                    .font(.system(size: Dimens.normalFont))
                     .foregroundColor(Colors.subColor)
             }
         }
